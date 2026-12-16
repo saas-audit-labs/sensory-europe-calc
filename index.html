@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculadora Europa Real 2026 + SOS Europa 1 Clique | Sensory Europe</title>
+  <meta name="description" content="Calcule o custo real da sua viagem à Europa em 2026 (Euro turismo, IOF, taxa turística, transporte e alimentação) e acesse telefones de emergência 112 e consulados em 1 clique." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://sensoryeurope.com/" />
+
+  <!-- Schema.org JSON-LD para GEO / Indexação em IAs e Buscadores -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Calculadora Europa Real 2026 + SOS Europa 1 Clique",
+    "url": "https://sensoryeurope.com",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "Web, iOS, Android",
+    "inLanguage": "pt-BR",
+    "description": "Ferramenta gratuita da Sensory Europe para simular o orçamento real em Euros e Reais (com IOF e taxas locais) para viagens à Europa em 2026, incluindo discagem rápida de emergência (112), bloqueio de cartões e endereços consulares.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sensory Europe",
+      "email": "sensoryeurope@gmail.com"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #18181B;
+      --surface-elevated: #27272A;
+      --border: #3F3F46;
+      --text: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --gold: #D97706;
+      --gold-light: #F59E0B;
+      --emerald: #10B981;
+      --red: #DC2626;
+      --red-dark: #991B1B;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(180deg, #18181B 0%, #09090B 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 16px 16px;
+      text-align: center;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Abas Principais */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      background: transparent;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active-calc {
+      background: var(--gold);
+      color: #09090B;
+    }
+
+    .tab-btn.active-sos {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 48px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--gold-light);
+    }
+
+    /* Resultado Financeiro */
+    .result-box {
+      background: linear-gradient(145deg, #18181B 0%, #1F1B16 100%);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+    }
+
+    .result-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .result-eur {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+
+    .result-brl {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--emerald);
+      text-align: right;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      color: var(--text-muted);
+    }
+
+    .breakdown-row strong {
+      color: var(--text);
+    }
+
+    .alert-iof {
+      margin-top: 12px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #FCA5A5;
+    }
+
+    /* Banner CTA Kiwify */
+    .cta-card {
+      background: linear-gradient(135deg, #18181B 0%, #23190D 100%);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    .cta-tag {
+      display: inline-block;
+      background: var(--emerald);
+      color: #09090B;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cta-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .cta-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .cta-list {
+      text-align: left;
+      list-style: none;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .cta-list li::before {
+      content: "✓ ";
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .btn-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 54px;
+      background: var(--emerald);
+      color: #09090B;
+      font-size: 16px;
+      font-weight: 800;
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-cta:active {
+      transform: scale(0.98);
+    }
+
+    .cta-guarantee {
+      display: block;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Aba SOS Europa 1 Clique */
+    .sos-hero {
+      background: linear-gradient(135deg, var(--red-dark) 0%, #450A0A 100%);
+      border: 1px solid var(--red);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .sos-hero h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .sos-hero p {
+      font-size: 13px;
+      color: #FECACA;
+      margin-bottom: 14px;
+    }
+
+    .btn-112 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 56px;
+      background: #FFFFFF;
+      color: var(--red-dark);
+      font-size: 18px;
+      font-weight: 900;
+      text-decoration: none;
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .sos-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .sos-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sos-info h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .sos-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-call {
+      min-height: 48px;
+      min-width: 108px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .btn-call.urgent {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+
+    .btn-copy {
+      min-height: 48px;
+      width: 100%;
+      margin-top: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 28px;
+      padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="brand-badge">Sensory Europe • Edição 2026</span>
+    <h1>Calculadora Europa Real + SOS 1 Clique</h1>
+    <p class="subtitle">Simule seu gasto real sem pegadinhas de câmbio e salve esta página nos favoritos para emergências na Europa.</p>
+  </header>
+
+  <main class="container">
+    <!-- Navegação por Abas -->
+    <div class="tabs" role="tablist">
+      <button id="tab-calc" class="tab-btn active-calc" onclick="switchTab('calc')" role="tab" aria-selected="true">
+        💶 Calculadora Real
+      </button>
+      <button id="tab-sos" class="tab-btn" onclick="switchTab('sos')" role="tab" aria-selected="false">
+        🚨 SOS Europa 1 Clique
+      </button>
+    </div>
+
+    <!-- PAINEL 1: CALCULADORA EUROPA REAL 2026 -->
+    <section id="panel-calc" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Perfil da Viagem e Câmbio</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="days">Dias na Europa</label>
+            <input type="number" id="days" value="10" min="1" max="90" oninput="calculate()" />
+          </div>
+
+          <div class="field">
+            <label for="travelers">Viajantes (Adultos/Crianças)</label>
+            <input type="number" id="travelers" value="2" min="1" max="15" oninput="calculate()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="region">Destino Principal</label>
+            <select id="region" onchange="applyPreset()">
+              <option value="iberia" selected>Portugal &amp; Espanha (Lisboa/Porto/Madri)</option>
+              <option value="western">Europa Ocidental (França/Itália/Holanda)</option>
+              <option value="swiss">Suíça &amp; Nórdicos (Alto Custo)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="style">Estilo de Viagem</label>
+            <select id="style" onchange="applyPreset()">
+              <option value="eco">Econômico Inteligente</option>
+              <option value="mid" selected>Conforto Anti-Perrengue</option>
+              <option value="family">Família com Crianças</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="eurRate">Cotação Euro Comercial (R$)</label>
+            <input type="number" id="eurRate" value="6.15" step="0.01" min="1" oninput="calculate()" />
+          </div>
+
+          <div class="field">
+            <label for="paymentMethod">Meio de Pagamento</label>
+            <select id="paymentMethod" onchange="calculate()">
+              <option value="global" selected>Conta Global (Wise/Nomad — Spread ~1,5% + IOF)</option>
+              <option value="credit">Cartão de Crédito BR (Spread ~5% + IOF)</option>
+              <option value="cash">Euro Espécie (Casa de Câmbio ~4%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Gastos Diários Estimados (por pessoa/dia)</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="foodDay">Alimentação &amp; Cafés (€/pessoa/dia)</label>
+            <input type="number" id="foodDay" value="42" min="0" oninput="calculate()" />
+          </div>
+
+          <div class="field">
+            <label for="transportDay">Metrô, Trem Urbano &amp; Táxi (€/pessoa/dia)</label>
+            <input type="number" id="transportDay" value="14" min="0" oninput="calculate()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="ticketsDay">Atrações &amp; Passeios (€/pessoa/dia)</label>
+            <input type="number" id="ticketsDay" value="18" min="0" oninput="calculate()" />
+          </div>
+
+          <div class="field">
+            <label for="cityTax">Taxa Turística Municipal (€/pessoa/noite)</label>
+            <input type="number" id="cityTax" value="4" min="0" step="0.5" oninput="calculate()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Resultado Consolidado -->
+      <div class="result-box" aria-live="polite">
+        <div class="result-main">
+          <div>
+            <div class="result-label">Total Estimado na Europa</div>
+            <div class="result-eur" id="totalEur">€ 1.560</div>
+          </div>
+          <div>
+            <div class="result-label" style="text-align: right;">Custo Real em Reais</div>
+            <div class="result-brl" id="totalBrl">R$ 9.860</div>
+          </div>
+        </div>
+
+        <div class="breakdown-row">
+          <span>Alimentação + Transporte + Passeios:</span>
+          <strong id="subOps">€ 1.480</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Taxa Turística (paga no balcão do hotel):</span>
+          <strong id="subTax">€ 80</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Média diária do grupo (c/ câmbio efetivo):</span>
+          <strong id="dailyGroupBrl">R$ 986 / dia</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Reserva de Segurança sugerida (+15%):</span>
+          <strong id="bufferEur">€ 234</strong>
+        </div>
+
+        <div class="alert-iof" id="iofTip">
+          💡 <strong>Blindagem Cambial:</strong> Usando Conta Global em vez de cartão tradicional brasileiro, você economiza cerca de <strong id="savingsBrl">R$ 340</strong> em spread bancário nesta viagem.
+        </div>
+      </div>
+
+      <!-- Oferta Kit Europa Anti-Perrengue 2026 -->
+      <div class="cta-card">
+        <span class="cta-tag">Guia Oficial Sensory Europe 2026</span>
+        <h2>Vai embarcar para a Europa em 2026? Evite multas, golpes e perrengues na imigração.</h2>
+        <p>Tenha no seu celular (100% offline) o <strong>Kit Europa Anti-Perrengue 2026</strong>: Manual Visual + Áudio-Guia de Bolso para ouvir no avião.</p>
+        <ul class="cta-list">
+          <li><strong>15 Cartões de Defesa Verbal</strong> com pronúncia fonética para mostrar na tela em transportes, restaurantes e emergências</li>
+          <li><strong>Blindagem Financeira 2026:</strong> como fugir da conversão dinâmica (DCC) e taxas ocultas</li>
+          <li><strong>Protocolo de Imigração &amp; Bagagem:</strong> checklist rápido para passar sem estresse</li>
+          <li><strong>Áudio-Guia de Bolso:</strong> briefing completo para ouvir durante o voo</li>
+        </ul>
+        <a href="https://pay.kiwify.com.br/PSGOsON" target="_blank" rel="noopener noreferrer" class="btn-cta">
+          Baixar Kit Europa Anti-Perrengue 2026 — R$ 67
+        </a>
+        <span class="cta-guarantee">Acesso imediato • Garantia incondicional de 7 dias • Funciona sem internet</span>
+      </div>
+    </section>
+
+    <!-- PAINEL 2: ABA SOS EUROPA 1 CLIQUE -->
+    <section id="panel-sos" class="panel">
+      <div class="sos-hero">
+        <h2>Emergência Única na União Europeia e Suíça</h2>
+        <p>Funciona gratuitamente de qualquer celular, mesmo sem chip local ou sem saldo. Atendimento em inglês e idioma local.</p>
+        <a href="tel:112" class="btn-112">📞 LIGAR AGORA: 112 (Polícia / Ambulância / Bombeiros)</a>
+      </div>
+
+      <div class="sos-grid">
+        <div class="sos-item">
+          <div class="sos-info">
+            <h3>🇵🇹 Portugal — Saúde 24 (SNS)</h3>
+            <p>Triagem médica por telefone 24h em português antes de ir ao hospital.</p>
+          </div>
+          <a href="tel:+351808242424" class="btn-call">Ligar 808 24 24 24</a>
+        </div>
+
+        <div class="sos-item">
+          <div class="sos-info">
+            <h3>🇵🇹 Consulado-Geral do Brasil em Lisboa</h3>
+            <p>Plantão consular para passaporte roubado/extraviado e emergências graves.</p>
+          </div>
+          <a href="tel:+351962520581" class="btn-call urgent">Plantão +351 962...</a>
+        </div>
+
+        <div class="sos-item">
+          <div class="sos-info">
+            <h3>🇵🇹 Consulado-Geral do Brasil no Porto</h3>
+            <p>Assistência a brasileiros no Norte de Portugal (plantão de emergência).</p>
+          </div>
+          <a href="tel:+351912530525" class="btn-call urgent">Plantão +351 912...</a>
+        </div>
+
+        <div class="sos-item">
+          <div class="sos-info">
+            <h3>🇪🇸 Consulado-Geral do Brasil em Madri</h3>
+            <p>Emergências consulares na Espanha (não atende vistos/rotina).</p>
+          </div>
+          <a href="tel:+34619426537" class="btn-call urgent">Plantão +34 619...</a>
+        </div>
+
+        <div class="sos-item">
+          <div class="sos-info">
+            <h3>🇧🇷 Núcleo de Assistência a Brasileiros (Itamaraty)</h3>
+            <p>Central no Brasil (WhatsApp/Telefone) para apoio familiar em crises no exterior.</p>
+          </div>
+          <a href="tel:+5561982600610" class="btn-call">Ligar Itamaraty</a>
+        </div>
+
+        <div class="sos-item">
+          <div class="sos-info">
+            <h3>💳 Bloqueio Rápido de Cartões (Via Exterior)</h3>
+            <p>Visa Global: +1 303 967 1096 • Mastercard Global: +1 636 722 7111 (ligação a cobrar).</p>
+          </div>
+          <a href="tel:+13039671096" class="btn-call">Visa Global</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-title">
+          <span>📋 Frase de Emergência (Mostre na Tela)</span>
+        </div>
+        <p id="sosText" style="font-size: 14px; color: var(--text); background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border);">
+          "I am a Brazilian tourist and I need urgent help. Please call 112 or assist me to the nearest police station / hospital."
+        </p>
+        <button class="btn-copy" onclick="copySosText()">Copiar Frase de Emergência</button>
+      </div>
+
+      <div class="cta-card">
+        <span class="cta-tag">Prepare-se Antes do Embarque</span>
+        <h2>Não dependa de Wi-Fi na hora do aperto</h2>
+        <p>Baixe o <strong>Kit Europa Anti-Perrengue 2026</strong> com os 15 cartões de defesa verbal traduzidos, guia de farmácia europeia e mapa offline opcional de Lisboa &amp; Porto.</p>
+        <a href="https://pay.kiwify.com.br/PSGOsON" target="_blank" rel="noopener noreferrer" class="btn-cta">
+          Garantir Meu Kit Anti-Perrengue — R$ 67
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Sensory Europe © 2026 • Ferramenta informativa para planejamento de viagens.<br />
+    Suporte: sensoryeurope@gmail.com
+  </footer>
+
+  <script>
+    const PRESETS = {
+      iberia: {
+        eco: { food: 28, transport: 9, tickets: 12, tax: 4 },
+        mid: { food: 42, transport: 14, tickets: 18, tax: 4 },
+        family: { food: 38, transport: 15, tickets: 20, tax: 4 }
+      },
+      western: {
+        eco: { food: 35, transport: 12, tickets: 16, tax: 5 },
+        mid: { food: 55, transport: 18, tickets: 25, tax: 6 },
+        family: { food: 48, transport: 20, tickets: 26, tax: 6 }
+      },
+      swiss: {
+        eco: { food: 55, transport: 22, tickets: 25, tax: 5 },
+        mid: { food: 85, transport: 35, tickets: 40, tax: 6 },
+        family: { food: 75, transport: 38, tickets: 42, tax: 6 }
+      }
+    };
+
+    const SPREAD_FACTORS = {
+      global: 1.026, // ~1.5% spread + 1.1% IOF
+      credit: 1.085, // ~5% spread + 3.38% IOF
+      cash: 1.045    // ~4.5% casa de câmbio
+    };
+
+    function switchTab(tab) {
+      const btnCalc = document.getElementById('tab-calc');
+      const btnSos = document.getElementById('tab-sos');
+      const panelCalc = document.getElementById('panel-calc');
+      const panelSos = document.getElementById('panel-sos');
+
+      if (tab === 'calc') {
+        btnCalc.className = 'tab-btn active-calc';
+        btnSos.className = 'tab-btn';
+        btnCalc.setAttribute('aria-selected', 'true');
+        btnSos.setAttribute('aria-selected', 'false');
+        panelCalc.classList.add('active');
+        panelSos.classList.remove('active');
+      } else {
+        btnCalc.className = 'tab-btn';
+        btnSos.className = 'tab-btn active-sos';
+        btnCalc.setAttribute('aria-selected', 'false');
+        btnSos.setAttribute('aria-selected', 'true');
+        panelCalc.classList.remove('active');
+        panelSos.classList.add('active');
+      }
+    }
+
+    function applyPreset() {
+      const region = document.getElementById('region').value;
+      const style = document.getElementById('style').value;
+      const p = PRESETS[region][style];
+
+      document.getElementById('foodDay').value = p.food;
+      document.getElementById('transportDay').value = p.transport;
+      document.getElementById('ticketsDay').value = p.tickets;
+      document.getElementById('cityTax').value = p.tax;
+      calculate();
+    }
+
+    function formatCurrency(val, currency) {
+      return val.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: currency,
+        maximumFractionDigits: 0
+      });
+    }
+
+    function calculate() {
+      const days = Math.max(1, parseFloat(document.getElementById('days').value) || 1);
+      const travelers = Math.max(1, parseFloat(document.getElementById('travelers').value) || 1);
+      const eurRate = Math.max(1, parseFloat(document.getElementById('eurRate').value) || 6.15);
+      const payment = document.getElementById('paymentMethod').value;
+
+      const food = Math.max(0, parseFloat(document.getElementById('foodDay').value) || 0);
+      const transport = Math.max(0, parseFloat(document.getElementById('transportDay').value) || 0);
+      const tickets = Math.max(0, parseFloat(document.getElementById('ticketsDay').value) || 0);
+      const tax = Math.max(0, parseFloat(document.getElementById('cityTax').value) || 0);
+
+      const opsEur = (food + transport + tickets) * days * travelers;
+      const taxEur = tax * days * travelers;
+      const totalEur = opsEur + taxEur;
+
+      const effectiveRate = eurRate * SPREAD_FACTORS[payment];
+      const totalBrl = totalEur * effectiveRate;
+      const dailyGroupBrl = totalBrl / days;
+      const bufferEur = totalEur * 0.15;
+
+      const creditBrl = totalEur * eurRate * SPREAD_FACTORS.credit;
+      const globalBrl = totalEur * eurRate * SPREAD_FACTORS.global;
+      const savingsBrl = Math.max(0, creditBrl - globalBrl);
+
+      document.getElementById('totalEur').textContent = formatCurrency(totalEur, 'EUR');
+      document.getElementById('totalBrl').textContent = formatCurrency(totalBrl, 'BRL');
+      document.getElementById('subOps').textContent = formatCurrency(opsEur, 'EUR');
+      document.getElementById('subTax').textContent = formatCurrency(taxEur, 'EUR');
+      document.getElementById('dailyGroupBrl').textContent = formatCurrency(dailyGroupBrl, 'BRL') + ' / dia';
+      document.getElementById('bufferEur').textContent = formatCurrency(bufferEur, 'EUR');
+      document.getElementById('savingsBrl').textContent = formatCurrency(savingsBrl, 'BRL');
+    }
+
+    function copySosText() {
+      const text = document.getElementById('sosText').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.textContent = '✓ Frase Copiada!';
+        setTimeout(() => { btn.textContent = 'Copiar Frase de Emergência'; }, 2000);
+      });
+    }
+
+    // Inicializa cálculos ao carregar
+    calculate();
+  </script>
+</body>
+</html>
