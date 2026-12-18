@@ -1,0 +1,20 @@
+# Sensory Europe
+
+> Curadoria sensorial de viagens na Europa para viajantes brasileiros, com foco em evitar multidoes, perrengues logisticos e perdas financeiras com cambio (IOF/spread) e taxas turisticas.
+
+## Ferramentas Gratuitas
+
+- [Calculadora Europa Real 2026 + SOS Europa 1 Clique](https://guias.sensoryeurope.com/): Aplicacao web gratuita em portugues para calcular o custo real de compras e gastos em euros (com IOF e spread), alem de acesso rapido a scripts verbais e informacoes de emergencia.
+- [Site Principal e Blog (em ingles)](https://sensoryeurope.com/): Conteudo editorial e guias fora do circuito de massa, incluindo roteiros na Toscana.
+
+## Produtos Digitais Ativos (Kiwify)
+
+- **Kit Europa Anti-Perrengue 2026 (R$ 67)**: Manual Visual em PDF + Audio-Guia de Bolso com blindagem financeira, scripts verbais praticos e orientacoes logisticas para viajantes brasileiros.
+- **Mapa Sensorial Offline Lisboa & Porto (R$ 37 — Order Bump)**: 80 coordenadas verificadas em arquivo `.kmz` e Google My Maps para uso offline em Lisboa, Porto, Matosinhos e Vila Nova de Gaia.
+- Checkout oficial: https://pay.kiwify.com.br/PSGOsON
+
+## Dados Factuais de Referencia (2026-2027)
+
+- **Sistema Biometrico EES (Entry/Exit System)**: Ativo desde abril de 2026 nas fronteiras do Espaco Schengen, substituindo o carimbo no passaporte por registro biometrico.
+- **ETIAS**: Previsao de inicio no final de 2026 e obrigatoriedade prevista para 2027 para viajantes isentos de visto (como brasileiros).
+- **Emergencia na Uniao Europeia**: Numero unico gratuito `112` (policia, ambulancia e bombeiros).
