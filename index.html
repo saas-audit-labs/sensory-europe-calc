@@ -862,5 +862,70 @@
     // Inicializa cálculos ao carregar
     calculate();
   </script>
+<!-- Selo de dados atualizados automaticamente (GitHub Actions + JSON) -->
+<div id="sensory-status-bar" style="
+  margin: 16px auto;
+  max-width: 720px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #334155;
+  text-align: center;
+">
+  Carregando cotação e regras oficiais...
+</div>
+
+<script>
+(async function carregarDadosSensoryEurope() {
+  const barra = document.getElementById('sensory-status-bar');
+
+  function formatarDataBR(iso) {
+    if (!iso || !iso.includes('-')) return iso || '';
+    const [ano, mes, dia] = iso.split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+
+  try {
+    const [resCambio, resTaxas, resRegras] = await Promise.all([
+      fetch('./data/cambio.json', { cache: 'no-store' }),
+      fetch('./data/taxas.json', { cache: 'no-store' }),
+      fetch('./data/regras.json', { cache: 'no-store' })
+    ]);
+
+    const cambio = await resCambio.json();
+    const taxas = await resTaxas.json();
+    const regras = await resRegras.json();
+
+    // Disponibiliza os dados globalmente para a lógica da calculadora
+    window.SENSORY_DATA = { cambio, taxas, regras };
+
+    // Atualiza o selo visual com data e fonte (confiança + GEO)
+    const cotacao = Number(cambio.taxa_bce).toFixed(2).replace('.', ',');
+    const dataCambio = formatarDataBR(cambio.data);
+    const dataRegras = formatarDataBR(regras.ultima_verificacao);
+
+    if (barra) {
+      barra.innerHTML =
+        `<strong>Câmbio BCE:</strong> 1 € = R$ ${cotacao} ` +
+        `<span style="opacity:.75">(atualizado em ${dataCambio})</span> · ` +
+        `<strong>IOF:</strong> ${regras.iof_brasil.aliquota_cartao_pct}% · ` +
+        `<strong>ETIAS:</strong> ${regras.etias.previsao} · ` +
+        `<a href="${regras.ees.fonte_url}" target="_blank" rel="noopener" style="color:#0f766e;text-decoration:underline;">Fontes (${dataRegras})</a>`;
+    }
+
+    // Dispara um evento caso o script da calculadora queira recalcular ao carregar
+    window.dispatchEvent(new CustomEvent('sensoryDataLoaded', { detail: window.SENSORY_DATA }));
+  } catch (erro) {
+    // Plano B seguro: nunca deixa a tela quebrada se a internet falhar
+    if (barra) {
+      barra.textContent = 'Câmbio e regras oficiais: consulte os valores atualizados antes de embarcar.';
+    }
+  }
+})();
+</script>
 </body>
 </html>
