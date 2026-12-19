@@ -1,0 +1,40 @@
+{
+  "ultima_verificacao": "2026-12-18",
+  "cidades": {
+    "lisboa": {
+      "nome": "Lisboa",
+      "tipo": "por_pessoa_noite",
+      "valor_eur": 4.0,
+      "limite_noites": 7,
+      "idade_minima": 14,
+      "observacao": "€ 4 por pessoa/noite, ate 7 noites, para maiores de 13 anos.",
+      "fonte_url": "https://informacoeseservicos.lisboa.pt/servicos/detalhe/taxa-municipal-turistica-de-dormida",
+      "status_fonte": "oficial"
+    },
+    "barcelona": {
+      "nome": "Barcelona",
+      "tipo": "faixa_estimada",
+      "valor_min_eur": 6.0,
+      "valor_max_eur": 12.0,
+      "vigencia_inicio": "2026-04-01",
+      "observacao": "Estimativa de € 6 a € 12 por pessoa/noite (confirmar na fonte municipal).",
+      "status_fonte": "secundaria"
+    },
+    "amsterda": {
+      "nome": "Amsterda",
+      "tipo": "percentual_diaria",
+      "percentual_2026": 12.5,
+      "percentual_2027_previsto": 16.0,
+      "observacao": "12,5% sobre o valor da diaria em 2026; previsao de 16% em 2027 (confirmar na fonte municipal).",
+      "status_fonte": "secundaria"
+    },
+    "veneza": {
+      "nome": "Veneza (taxa de acesso)",
+      "tipo": "sazonal",
+      "fim_teste_2026": "2026-07-27",
+      "observacao": "Periodo de teste de 2026 encerrado em 27/07/2026; retorno previsto para 2027 com novas regras.",
+      "fonte_url": "https://cda-veneziaunica.it/en/access-fee",
+      "status_fonte": "oficial"
+    }
+  }
+}
