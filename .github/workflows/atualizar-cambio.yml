@@ -1,0 +1,46 @@
+name: Atualizar Cambio EUR-BRL
+
+on:
+  schedule:
+    # Roda todo dia as 12:00 UTC (09:00 no horario de Brasilia)
+    - cron: '0 12 * * *'
+  workflow_dispatch: # Permite rodar manualmente clicando em "Run workflow"
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Buscar cotacao EUR/BRL na Frankfurter (BCE)
+        run: |
+          RESP=$(curl -sf "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=BRL")
+          DATA=$(echo "$RESP" | jq -r '.date')
+          TAXA=$(echo "$RESP" | jq -r '.rates.BRL')
+          mkdir -p data
+          cat <<EOF > data/cambio.json
+          {
+            "data": "$DATA",
+            "base": "EUR",
+            "destino": "BRL",
+            "taxa_bce": $TAXA,
+            "spread_seguranca_pct": 3.0,
+            "fonte": "https://frankfurter.dev/"
+          }
+          EOF
+
+      - name: Salvar cambio.json se houver mudanca
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cambio.json
+          if git diff --cached --quiet; then
+            echo "Sem alteracao de cotacao hoje."
+          else
+            git commit -m "chore: atualizar cambio EUR/BRL diario"
+            git push
+          fi
