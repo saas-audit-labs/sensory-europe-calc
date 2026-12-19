@@ -1,0 +1,27 @@
+{
+  "ultima_verificacao": "2026-12-18",
+  "ees": {
+    "status": "operacional",
+    "inicio": "2026-04-10",
+    "resumo": "Entry/Exit System (EES) plenamente operacional nas fronteiras externas do Espaco Schengen, substituindo o carimbo manual por registro biometrico.",
+    "fonte_url": "https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en"
+  },
+  "etias": {
+    "status": "nao_iniciado",
+    "previsao": "2027 (sem data oficial fechada)",
+    "taxa_prevista_eur": 20,
+    "nota_taxa": "Valor de € 20 divulgado em fontes secundarias; confirme no site oficial antes de embarcar.",
+    "fonte_url": "https://travel-europe.europa.eu/pt/etias"
+  },
+  "iof_brasil": {
+    "aliquota_cartao_pct": 3.5,
+    "aliquota_especie_pct": 3.5,
+    "norma": "Decreto 12.499/2025",
+    "nota": "Como o IOF e igual no cartao e na especie, a diferenca real esta no spread e nas tarifas.",
+    "fonte_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12499impressao.htm"
+  },
+  "emergencia_ue": {
+    "numero": "112",
+    "custo": "Gratuito em toda a Uniao Europeia (funciona mesmo sem credito)"
+  }
+}
