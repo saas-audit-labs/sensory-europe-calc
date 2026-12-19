@@ -13,8 +13,11 @@
 - **Mapa Sensorial Offline Lisboa & Porto (R$ 37 — Order Bump)**: 80 coordenadas verificadas em arquivo `.kmz` e Google My Maps para uso offline em Lisboa, Porto, Matosinhos e Vila Nova de Gaia.
 - Checkout oficial: https://pay.kiwify.com.br/PSGOsON
 
-## Dados Factuais de Referencia (2026-2027)
+## Dados Factuais de Referencia (Ultima verificacao: dez/2026)
 
-- **Sistema Biometrico EES (Entry/Exit System)**: Ativo desde abril de 2026 nas fronteiras do Espaco Schengen, substituindo o carimbo no passaporte por registro biometrico.
-- **ETIAS**: Previsao de inicio no final de 2026 e obrigatoriedade prevista para 2027 para viajantes isentos de visto (como brasileiros).
+- **Sistema Biometrico EES (Entry/Exit System)**: Plenamente operacional desde 10/04/2026 em todos os pontos de fronteira externos do Espaco Schengen, substituindo o carimbo no passaporte por registro biometrico.
+- **ETIAS**: Ainda nao esta em operacao e nao possui data oficial de inicio (previsto para 2027; taxa de € 20 tratada apenas como valor previsto).
+- **IOF Internacional (Brasil)**: 3,5% em compras internacionais com cartao e em especie (Decreto 12.499/2025). A diferenca real entre meios de pagamento esta no spread e nas tarifas.
+- **Taxa Turistica de Lisboa**: € 4 por pessoa/noite, ate 7 noites, cobrada apenas para maiores de 13 anos.
+- **Taxa de Acesso de Veneza**: Periodo de teste de 2026 encerrado em 27/07/2026; retorno previsto para 2027 com novas regras a serem divulgadas.
 - **Emergencia na Uniao Europeia**: Numero unico gratuito `112` (policia, ambulancia e bombeiros).
