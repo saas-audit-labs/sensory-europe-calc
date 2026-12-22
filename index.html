@@ -1316,4 +1316,361 @@
 
     function switchTab(tab) {
       const map = [
-        { key
+        { key: 'calc', btn: 'tab-calc', panel: 'panel-calc', activeClass: 'active-calc' },
+        { key: 'comp', btn: 'tab-comp', panel: 'panel-comp', activeClass: 'active-comp' },
+        { key: 'sos',  btn: 'tab-sos',  panel: 'panel-sos',  activeClass: 'active-sos' }
+      ];
+      map.forEach((item) => {
+        const b = document.getElementById(item.btn);
+        const p = document.getElementById(item.panel);
+        const isOn = item.key === tab;
+        b.className = isOn ? 'tab-btn ' + item.activeClass : 'tab-btn';
+        b.setAttribute('aria-selected', isOn ? 'true' : 'false');
+        p.classList.toggle('active', isOn);
+      });
+    }
+
+    function applyPreset() {
+      const region = document.getElementById('region').value;
+      const style = document.getElementById('style').value;
+      const p = PRESETS[region][style];
+
+      document.getElementById('foodDay').value = p.food;
+      document.getElementById('transportDay').value = p.transport;
+      document.getElementById('ticketsDay').value = p.tickets;
+      document.getElementById('cityTax').value = p.tax;
+      calculate();
+    }
+
+    function formatCurrency(val, currency) {
+      return val.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: currency,
+        maximumFractionDigits: 0
+      });
+    }
+
+    function effectiveTotal(eur, baseRate, methodKey) {
+      return eur * baseRate * (1 + SPREAD_PCTS[methodKey]) * (1 + IOF_GLOBAL);
+    }
+
+    function calculate() {
+      const days = Math.max(1, parseFloat(document.getElementById('days').value) || 1);
+      const travelers = Math.max(1, parseFloat(document.getElementById('travelers').value) || 1);
+      const eurRate = Math.max(1, parseFloat(document.getElementById('eurRate').value) || 6.08);
+      const payment = document.getElementById('paymentMethod').value;
+
+      const food = Math.max(0, parseFloat(document.getElementById('foodDay').value) || 0);
+      const transport = Math.max(0, parseFloat(document.getElementById('transportDay').value) || 0);
+      const tickets = Math.max(0, parseFloat(document.getElementById('ticketsDay').value) || 0);
+      const tax = Math.max(0, parseFloat(document.getElementById('cityTax').value) || 0);
+
+      const opsEur = (food + transport + tickets) * days * travelers;
+      const taxEur = tax * days * travelers;
+      const totalEur = opsEur + taxEur;
+
+      const totalBrl = effectiveTotal(totalEur, eurRate, payment);
+      const dailyGroupBrl = totalBrl / days;
+      const bufferEur = totalEur * 0.15;
+
+      const creditBrl = effectiveTotal(totalEur, eurRate, 'credit');
+      const globalBrl = effectiveTotal(totalEur, eurRate, 'global');
+      const savingsBrl = Math.max(0, creditBrl - globalBrl);
+
+      document.getElementById('totalEur').textContent = formatCurrency(totalEur, 'EUR');
+      document.getElementById('totalBrl').textContent = formatCurrency(totalBrl, 'BRL');
+      document.getElementById('subOps').textContent = formatCurrency(opsEur, 'EUR');
+      document.getElementById('subTax').textContent = formatCurrency(taxEur, 'EUR');
+      document.getElementById('dailyGroupBrl').textContent = formatCurrency(dailyGroupBrl, 'BRL') + ' / dia';
+      document.getElementById('bufferEur').textContent = formatCurrency(bufferEur, 'EUR');
+      document.getElementById('savingsBrl').textContent = formatCurrency(savingsBrl, 'BRL');
+    }
+
+    function copySosText() {
+      const text = document.getElementById('sosText').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.textContent = '✓ Frase Copiada!';
+        setTimeout(() => { btn.textContent = 'Copiar Frase de Emergência'; }, 2000);
+      });
+    }
+
+    // --- Lógica do Comparador do Euro Real (Aba 2) ---
+    (function initComparador() {
+      const DEFAULT_AMOUNT = 1000;
+      const DEFAULT_BASE_RATE = 6.08;
+      const METHODS = [
+        { id: "global", name: "Conta Global", shortDesc: "Cartão de débito em euro", defaultSpread: 1.2 },
+        { id: "cash", name: "Dinheiro em Espécie", shortDesc: "Papel-moeda em casa de câmbio", defaultSpread: 3.5 },
+        { id: "credit", name: "Cartão de Crédito Internacional", shortDesc: "Fatura em reais com spread bancário", defaultSpread: 4.5 }
+      ];
+
+      const state = {
+        amountInput: "1000",
+        rateInput: "6,08",
+        liveRate: null,
+        userEditedRate: false,
+        spreads: { global: 1.2, cash: 3.5, credit: 4.5 },
+        scale: "total",
+        showDetails: true
+      };
+
+      const el = {
+        titleEur: document.getElementById("ceur-title-eur"),
+        summaryLabel: document.getElementById("ceur-summary-label"),
+        summaryVal: document.getElementById("ceur-summary-val"),
+        summaryNote: document.getElementById("ceur-summary-note"),
+        bars: document.getElementById("ceur-bars"),
+        legend: document.getElementById("ceur-legend-items"),
+        toggleDetails: document.getElementById("ceur-toggle-details"),
+        scaleTotal: document.getElementById("ceur-scale-total"),
+        scaleZoom: document.getElementById("ceur-scale-zoom"),
+        amount: document.getElementById("ceur-amount"),
+        presets: document.getElementById("ceur-presets"),
+        rate: document.getElementById("ceur-rate"),
+        rateDate: document.getElementById("ceur-rate-date"),
+        spreadsCtrl: document.getElementById("ceur-spreads-ctrl"),
+        reset: document.getElementById("ceur-reset")
+      };
+
+      const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const fmtEUR = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+      const fmtPct = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
+      const parseNum = (raw) => {
+        const n = Number(String(raw).replace(/\s+/g, "").replace(",", "."));
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      };
+
+      function buildSpreadControls() {
+        el.spreadsCtrl.innerHTML = METHODS.map((m) => `
+          <div class="ceur-spread-item">
+            <div class="ceur-spread-head">
+              <label for="ceur-slider-${m.id}">${m.name}</label>
+              <div class="ceur-spread-num-wrap">
+                <input id="ceur-num-${m.id}" class="ceur-spread-num tabular" type="number" min="0" max="15" step="0.1" value="${state.spreads[m.id]}">
+                <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">%</span>
+              </div>
+            </div>
+            <input id="ceur-slider-${m.id}" class="ceur-slider" type="range" min="0" max="10" step="0.1" value="${Math.min(10, state.spreads[m.id])}">
+            <div class="ceur-spread-sub"><span>${m.shortDesc}</span><span class="tabular">IOF fixo 3,5%</span></div>
+          </div>
+        `).join("");
+
+        METHODS.forEach((m) => {
+          const slider = document.getElementById("ceur-slider-" + m.id);
+          const num = document.getElementById("ceur-num-" + m.id);
+          const sync = (val) => {
+            const clamped = Math.max(0, Math.min(15, Number.isFinite(val) ? val : 0));
+            state.spreads[m.id] = clamped;
+            slider.value = Math.min(10, clamped);
+            num.value = clamped;
+            render();
+          };
+          slider.addEventListener("input", (e) => sync(parseFloat(e.target.value)));
+          num.addEventListener("input", (e) => sync(parseFloat(e.target.value)));
+        });
+      }
+
+      function render() {
+        const amount = Math.min(parseNum(state.amountInput), 1000000);
+        const baseRate = Math.min(parseNum(state.rateInput), 100);
+        el.titleEur.textContent = fmtEUR(amount);
+
+        Array.from(el.presets.querySelectorAll("button")).forEach((btn) => {
+          btn.classList.toggle("is-active", Number(btn.dataset.val) === amount);
+        });
+
+        const refRate = state.liveRate || DEFAULT_BASE_RATE;
+        const dirty = amount !== DEFAULT_AMOUNT ||
+          Math.abs(baseRate - refRate) > 0.005 ||
+          state.spreads.global !== 1.2 || state.spreads.cash !== 3.5 || state.spreads.credit !== 4.5;
+        el.reset.hidden = !dirty;
+
+        const results = METHODS.map((m) => {
+          const spreadPct = state.spreads[m.id];
+          const baseBRL = amount * baseRate;
+          const spreadBRL = baseBRL * (spreadPct / 100);
+          const subtotal = baseBRL + spreadBRL;
+          const iofBRL = subtotal * IOF_GLOBAL;
+          const totalBRL = subtotal + iofBRL;
+          const vet = amount > 0 ? totalBRL / amount : 0;
+          return { ...m, spreadPct, baseBRL, spreadBRL, iofBRL, totalBRL, vet };
+        }).sort((a, b) => a.totalBRL - b.totalBRL);
+
+        const cheapest = results[0];
+        const mostExp = results[results.length - 1];
+        const maxSavings = Math.max(0, mostExp.totalBRL - cheapest.totalBRL);
+        const allTied = results.every((r) => Math.abs(r.totalBRL - cheapest.totalBRL) < 0.01);
+
+        el.summaryLabel.textContent = allTied ? "Diferença atual entre as opções" : "Maior economia possível agora";
+        el.summaryVal.textContent = fmtBRL(maxSavings);
+        el.summaryNote.innerHTML = allTied ? "" : `usando <strong>${cheapest.name}</strong> em vez de ${mostExp.name}`;
+
+        const diff = mostExp.totalBRL - cheapest.totalBRL;
+        const chartMin = state.scale === "total"
+          ? 0
+          : (diff < 0.01 ? Math.max(0, cheapest.totalBRL * 0.9) : Math.max(0, cheapest.totalBRL - diff * 0.55));
+        const chartRange = Math.max(mostExp.totalBRL - chartMin, 0.01);
+
+        el.bars.innerHTML = results.map((item) => {
+          const isMin = Math.abs(item.totalBRL - cheapest.totalBRL) < 0.01;
+          const isMax = Math.abs(item.totalBRL - mostExp.totalBRL) < 0.01;
+          const savings = Math.max(0, mostExp.totalBRL - item.totalBRL);
+          const tier = allTied ? ["tier-tie", "Mesmo custo"] : isMin ? ["tier-min", "Mais econômica"] : isMax ? ["tier-max", "Mais cara"] : ["tier-mid", "Intermediária"];
+          const widthPct = amount > 0 && baseRate > 0 ? Math.max(8, Math.min(100, ((item.totalBRL - chartMin) / chartRange) * 100)) : 0;
+          const bShare = item.totalBRL > 0 ? (item.baseBRL / item.totalBRL) * 100 : 0;
+          const sShare = item.totalBRL > 0 ? (item.spreadBRL / item.totalBRL) * 100 : 0;
+          const iShare = item.totalBRL > 0 ? (item.iofBRL / item.totalBRL) * 100 : 0;
+
+          const segs = (state.scale === "total" && state.showDetails)
+            ? `<div class="ceur-seg ceur-seg-base" style="width:${bShare}%"></div>
+               <div class="ceur-seg ceur-seg-spread" style="width:${sShare}%"></div>
+               <div class="ceur-seg ceur-seg-iof" style="width:${iShare}%"></div>`
+            : `<div class="ceur-seg ceur-seg-spread" style="width:100%"></div>`;
+
+          const savText = allTied
+            ? "Sem diferença de custo"
+            : savings > 0.009 ? `Economiza ${fmtBRL(savings)}` : "Referência mais cara";
+
+          return `
+            <article class="ceur-bar-card ${tier[0]}">
+              <div class="ceur-bar-head">
+                <div>
+                  <div class="ceur-tier-tag">${tier[1]} · <span class="tabular" style="color:var(--text-muted);font-weight:500;">Spread ${fmtPct(item.spreadPct)}</span></div>
+                  <div class="ceur-method-name">${item.name}</div>
+                </div>
+                <div class="ceur-bar-right">
+                  <div class="ceur-total tabular">${fmtBRL(item.totalBRL)}</div>
+                  <div class="ceur-savings tabular">${savText}</div>
+                </div>
+              </div>
+              <div class="ceur-track">
+                <div class="ceur-fill" style="width:100%;transform:scaleX(${Math.max(0.01, widthPct / 100)});">${segs}</div>
+              </div>
+              <div class="ceur-bar-foot tabular">
+                <span>VET: <strong>${fmtBRL(item.vet)}/€</strong></span>
+                ${state.showDetails ? `<span>Spread ${fmtBRL(item.spreadBRL)} · IOF ${fmtBRL(item.iofBRL)}</span>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        el.legend.innerHTML = (state.scale === "total" && state.showDetails)
+          ? `<span><span class="ceur-dot" style="background:#71717A;"></span>Base (${fmtBRL(baseRate)}/€)</span>
+             <span><span class="ceur-dot" style="background:#10B981;"></span>Spread</span>
+             <span><span class="ceur-dot" style="background:#6EE7B7;"></span>IOF 3,5%</span>`
+          : `<span>${state.scale === "zoom" ? `Eixo a partir de ${fmtBRL(chartMin)}` : "Escala total a partir de R$ 0,00"}</span>`;
+        el.toggleDetails.textContent = state.showDetails ? "Ocultar detalhes" : "Mostrar detalhes";
+      }
+
+      el.amount.addEventListener("input", (e) => { state.amountInput = e.target.value; render(); });
+      el.rate.addEventListener("input", (e) => { state.userEditedRate = true; state.rateInput = e.target.value; render(); });
+      el.presets.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-val]");
+        if (!btn) return;
+        state.amountInput = btn.dataset.val;
+        el.amount.value = btn.dataset.val;
+        render();
+      });
+      el.scaleTotal.addEventListener("click", () => {
+        state.scale = "total"; el.scaleTotal.classList.add("is-active"); el.scaleZoom.classList.remove("is-active"); render();
+      });
+      el.scaleZoom.addEventListener("click", () => {
+        state.scale = "zoom"; el.scaleZoom.classList.add("is-active"); el.scaleTotal.classList.remove("is-active"); render();
+      });
+      el.toggleDetails.addEventListener("click", () => { state.showDetails = !state.showDetails; render(); });
+      el.reset.addEventListener("click", () => {
+        state.userEditedRate = false;
+        state.amountInput = "1000";
+        state.rateInput = (state.liveRate || DEFAULT_BASE_RATE).toFixed(2).replace(".", ",");
+        state.spreads = { global: 1.2, cash: 3.5, credit: 4.5 };
+        el.amount.value = state.amountInput;
+        el.rate.value = state.rateInput;
+        buildSpreadControls();
+        render();
+      });
+
+      // Sincroniza com o câmbio e IOF carregados do GitHub (cambio.json / regras.json)
+      window.addEventListener("sensoryDataLoaded", (evt) => {
+        const data = evt.detail;
+        if (data && data.regras && data.regras.iof_brasil) {
+          const iofVal = Number(data.regras.iof_brasil.aliquota_cartao_pct);
+          if (Number.isFinite(iofVal) && iofVal > 0) {
+            IOF_GLOBAL = iofVal / 100;
+          }
+        }
+        if (data && data.cambio && Number.isFinite(Number(data.cambio.taxa_bce))) {
+          const taxa = Number(data.cambio.taxa_bce);
+          state.liveRate = taxa;
+          if (!state.userEditedRate) {
+            state.rateInput = taxa.toFixed(2).replace(".", ",");
+            el.rate.value = state.rateInput;
+          }
+          const iso = data.cambio.data || "";
+          if (iso.includes("-")) {
+            const [a, m, d] = iso.split("-");
+            el.rateDate.textContent = `(BCE ${d}/${m}/${a})`;
+          }
+          // Atualiza também a cotação da Calculadora principal (aba 1)
+          const mainRateInput = document.getElementById("eurRate");
+          if (mainRateInput) mainRateInput.value = taxa.toFixed(2);
+          calculate();
+        }
+        render();
+      });
+
+      buildSpreadControls();
+      render();
+    })();
+
+    // Inicializa cálculos da aba 1 ao carregar
+    calculate();
+  </script>
+
+  <script>
+    (async function carregarDadosSensoryEurope() {
+      const barra = document.getElementById('sensory-status-bar');
+
+      function formatarDataBR(iso) {
+        if (!iso || !iso.includes('-')) return iso || '';
+        const [ano, mes, dia] = iso.split('-');
+        return `${dia}/${mes}/${ano}`;
+      }
+
+      try {
+        const [resCambio, resTaxas, resRegras] = await Promise.all([
+          fetch('./data/cambio.json', { cache: 'no-store' }),
+          fetch('./data/taxas.json', { cache: 'no-store' }),
+          fetch('./data/regras.json', { cache: 'no-store' })
+        ]);
+
+        const cambio = await resCambio.json();
+        const taxas = await resTaxas.json();
+        const regras = await resRegras.json();
+
+        window.SENSORY_DATA = { cambio, taxas, regras };
+
+        const cotacao = Number(cambio.taxa_bce).toFixed(2).replace('.', ',');
+        const dataCambio = formatarDataBR(cambio.data);
+        const dataRegras = formatarDataBR(regras.ultima_verificacao);
+        const iofBR = String(regras.iof_brasil.aliquota_cartao_pct).replace('.', ',');
+
+        if (barra) {
+          barra.innerHTML =
+            `<strong>Câmbio BCE:</strong> 1 € = R$ ${cotacao} ` +
+            `<span style="opacity:.75">(atualizado em ${dataCambio})</span> · ` +
+            `<strong>IOF:</strong> ${iofBR}% · ` +
+            `<strong>ETIAS:</strong> ${regras.etias.previsao} · ` +
+            `<a href="${regras.ees.fonte_url}" target="_blank" rel="noopener">Fontes (${dataRegras})</a>`;
+        }
+
+        window.dispatchEvent(new CustomEvent('sensoryDataLoaded', { detail: window.SENSORY_DATA }));
+      } catch (erro) {
+        if (barra) {
+          barra.textContent = 'Câmbio e regras oficiais: consulte os valores atualizados antes de embarcar.';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
