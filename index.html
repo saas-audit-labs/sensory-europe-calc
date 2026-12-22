@@ -912,7 +912,7 @@
       barra.innerHTML =
         `<strong>Câmbio BCE:</strong> 1 € = R$ ${cotacao} ` +
         `<span style="opacity:.75">(atualizado em ${dataCambio})</span> · ` +
-        `<strong>IOF:</strong> ${regras.iof_brasil.aliquota_cartao_pct}% · ` +
+       `<strong>IOF:</strong> ${String(regras.iof_brasil.aliquota_cartao_pct).replace('.', ',')}% · ` +
         `<strong>ETIAS:</strong> ${regras.etias.previsao} · ` +
         `<a href="${regras.ees.fonte_url}" target="_blank" rel="noopener" style="color:#0f766e;text-decoration:underline;">Fontes (${dataRegras})</a>`;
     }
@@ -927,5 +927,543 @@
   }
 })();
 </script>
+<!-- INÍCIO: Comparador do Euro Real (Sensory Europe) -->
+<section id="comparador-euro-real" class="ceur-wrap" aria-label="Comparador do Euro Real: Cartão × Conta Global × Espécie">
+  <style>
+    .ceur-wrap {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 20px;
+      max-width: 1160px;
+      margin: 32px auto;
+      padding: 28px 20px;
+      box-sizing: border-box;
+      line-height: 1.45;
+      border: 1px solid #e2e8f0;
+    }
+    .ceur-wrap *, .ceur-wrap *::before, .ceur-wrap *::after { box-sizing: border-box; }
+    .ceur-tabular { font-variant-numeric: tabular-nums; }
+    .ceur-header { margin-bottom: 24px; }
+    .ceur-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .ceur-kicker { font-size: 13px; font-weight: 600; color: #475569; margin: 0; }
+    .ceur-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500; color: #0f172a;
+      background: #e2e8f0; padding: 5px 10px; border-radius: 6px;
+    }
+    .ceur-title {
+      font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+      font-weight: 800; line-height: 1.15; letter-spacing: -0.02em;
+      margin: 0; color: #0f172a;
+    }
+    .ceur-title .ceur-eur { color: #059669; white-space: nowrap; }
+    .ceur-subtitle {
+      margin: 10px 0 0; font-size: 15px; color: #475569; max-width: 68ch;
+    }
+    .ceur-grid {
+      display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start;
+    }
+    @media (min-width: 960px) {
+      .ceur-wrap { padding: 36px 28px; }
+      .ceur-grid { grid-template-columns: 7fr 5fr; gap: 24px; }
+    }
+    .ceur-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (min-width: 640px) { .ceur-card { padding: 24px; } }
+    .ceur-stage-top {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 14px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0;
+    }
+    .ceur-summary-label { font-size: 13px; font-weight: 500; color: #64748b; margin: 0; }
+    .ceur-summary-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .ceur-summary-val {
+      font-size: clamp(1.8rem, 4vw, 2.3rem); font-weight: 800; line-height: 1;
+      letter-spacing: -0.03em; color: #047857;
+    }
+    .ceur-summary-note { font-size: 13px; color: #475569; }
+    .ceur-switch {
+      display: inline-flex; padding: 4px; background: #f1f5f9; border-radius: 8px; gap: 2px;
+    }
+    .ceur-switch button {
+      border: 0; background: transparent; color: #475569; font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+      font-family: inherit;
+    }
+    .ceur-switch button.is-active {
+      background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .ceur-bars { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .ceur-bar-card {
+      border-radius: 12px; border: 1px solid #e2e8f0; padding: 16px; transition: background 0.2s ease;
+    }
+    .ceur-bar-card.tier-min { background: rgba(236, 253, 245, 0.7); border-color: #a7f3d0; }
+    .ceur-bar-card.tier-max { background: rgba(254, 242, 242, 0.75); border-color: #fecaca; }
+    .ceur-bar-card.tier-mid { background: #ffffff; border-color: #e2e8f0; }
+    .ceur-bar-card.tier-tie { background: #f8fafc; border-color: #cbd5e1; }
+    .ceur-bar-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .ceur-tier-tag {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .tier-min .ceur-tier-tag { color: #047857; }
+    .tier-max .ceur-tier-tag { color: #b91c1c; }
+    .tier-mid .ceur-tier-tag { color: #b45309; }
+    .tier-tie .ceur-tier-tag { color: #334155; }
+    .ceur-tier-spread { color: #475569; font-weight: 500; }
+    .ceur-method-name { font-size: 17px; font-weight: 700; color: #0f172a; margin: 0; }
+    .ceur-bar-right { text-align: right; }
+    @media (max-width: 520px) { .ceur-bar-right { text-align: left; } }
+    .ceur-total {
+      font-size: 23px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a;
+      margin: 0; line-height: 1.05;
+    }
+    .ceur-savings { margin: 3px 0 0; font-size: 13px; font-weight: 600; }
+    .tier-min .ceur-savings, .tier-mid .ceur-savings { color: #047857; }
+    .tier-max .ceur-savings { color: #b91c1c; }
+    .tier-tie .ceur-savings { color: #475569; }
+    .ceur-track {
+      width: 100%; height: 34px; background: rgba(226, 232, 240, 0.75);
+      border-radius: 8px; overflow: hidden;
+    }
+    .ceur-fill {
+      height: 100%; display: flex; border-radius: 8px; overflow: hidden;
+      transform-origin: left center; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ceur-seg { height: 100%; }
+    .tier-min .ceur-seg-base { background: #10b981; }
+    .tier-min .ceur-seg-spread { background: #059669; }
+    .tier-min .ceur-seg-iof { background: #047857; }
+    .tier-max .ceur-seg-base { background: #f87171; }
+    .tier-max .ceur-seg-spread { background: #dc2626; }
+    .tier-max .ceur-seg-iof { background: #b91c1c; }
+    .tier-mid .ceur-seg-base { background: #fbbf24; }
+    .tier-mid .ceur-seg-spread { background: #d97706; }
+    .tier-mid .ceur-seg-iof { background: #b45309; }
+    .tier-tie .ceur-seg-base { background: #475569; }
+    .tier-tie .ceur-seg-spread { background: #334155; }
+    .tier-tie .ceur-seg-iof { background: #0f172a; }
+    .ceur-bar-foot {
+      margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 6px 12px; font-size: 12.5px; color: #475569;
+    }
+    .ceur-legend-row {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 12px; color: #475569;
+    }
+    .ceur-legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ceur-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle;
+    }
+    .ceur-link-btn {
+      border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600;
+      color: #334155; text-decoration: underline; cursor: pointer; font-family: inherit;
+    }
+    .ceur-ctrl-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 18px;
+    }
+    .ceur-ctrl-title { font-size: 16px; font-weight: 700; margin: 0; color: #0f172a; }
+    .ceur-ctrl-sub { font-size: 12.5px; color: #64748b; margin: 2px 0 0; }
+    .ceur-reset {
+      border: 0; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer; font-family: inherit;
+    }
+    .ceur-reset:hover { background: #e2e8f0; }
+    .ceur-field { margin-bottom: 18px; }
+    .ceur-field-sep { padding-top: 16px; border-top: 1px solid #e2e8f0; }
+    .ceur-label-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px;
+    }
+    .ceur-label { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .ceur-hint { font-size: 11.5px; color: #64748b; }
+    .ceur-input-wrap { position: relative; }
+    .ceur-prefix {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; font-weight: 600; color: #64748b; pointer-events: none;
+    }
+    .ceur-input {
+      width: 100%; height: 46px; padding: 0 12px 0 34px; font-size: 17px; font-weight: 700;
+      color: #0f172a; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-family: inherit; outline: none;
+    }
+    .ceur-input.has-rs { padding-left: 42px; }
+    .ceur-input:focus { border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.15); }
+    .ceur-presets {
+      margin-top: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .ceur-presets button {
+      height: 36px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff;
+      color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .ceur-presets button.is-active {
+      background: #0f172a; color: #ffffff; border-color: #0f172a;
+    }
+    .ceur-spread-item { margin-bottom: 14px; }
+    .ceur-spread-item:last-child { margin-bottom: 0; }
+    .ceur-spread-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .ceur-spread-num {
+      width: 60px; height: 30px; text-align: right; font-size: 13px; font-weight: 700;
+      color: #0f172a; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 0 6px; font-family: inherit;
+    }
+    .ceur-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: #e2e8f0; outline: none; cursor: pointer;
+    }
+    .ceur-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: #0f172a; border: 3px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25); cursor: pointer;
+    }
+    .ceur-slider::-moz-range-thumb {
+      width: 20px; height: 20px; border-radius: 50%; background: #0f172a;
+      border: 3px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25); cursor: pointer;
+    }
+    .ceur-spread-sub {
+      display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 3px;
+    }
+    .ceur-formula-note {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;
+      font-size: 12px; color: #475569; line-height: 1.5;
+    }
+    .ceur-footer {
+      margin: 22px 0 0; padding-top: 14px; border-top: 1px solid #e2e8f0;
+      text-align: center; font-size: 12px; color: #64748b;
+    }
+  </style>
+
+  <header class="ceur-header">
+    <div class="ceur-meta">
+      <p class="ceur-kicker">Comparador do Euro Real: Cartão × Conta Global × Espécie</p>
+      <div class="ceur-badge" role="note">
+        <span>IOF igual de <strong class="ceur-tabular">3,5%</strong> nas 3 opções · Decreto 12.499/2025</span>
+      </div>
+    </div>
+    <h2 class="ceur-title">
+      Quanto custa levar <span id="ceur-title-eur" class="ceur-eur ceur-tabular">€ 1.000</span> para a Europa?
+    </h2>
+    <p class="ceur-subtitle">
+      Cartão, conta global e espécie pagam os mesmos <strong class="ceur-tabular">3,5% de IOF</strong>. Quem decide a economia no seu bolso é o <strong>spread cambial</strong>.
+    </p>
+  </header>
+
+  <div class="ceur-grid">
+    <div class="ceur-card">
+      <div class="ceur-stage-top">
+        <div>
+          <p id="ceur-summary-label" class="ceur-summary-label">Maior economia possível agora</p>
+          <div class="ceur-summary-row">
+            <span id="ceur-summary-val" class="ceur-summary-val ceur-tabular">R$ 0,00</span>
+            <span id="ceur-summary-note" class="ceur-summary-note"></span>
+          </div>
+        </div>
+        <div class="ceur-switch" role="group" aria-label="Escala do gráfico">
+          <button type="button" id="ceur-scale-total" class="is-active">Escala total</button>
+          <button type="button" id="ceur-scale-zoom">Zoom na diferença</button>
+        </div>
+      </div>
+
+      <div id="ceur-bars" class="ceur-bars"></div>
+
+      <div class="ceur-legend-row">
+        <div id="ceur-legend-items" class="ceur-legend-items"></div>
+        <button type="button" id="ceur-toggle-details" class="ceur-link-btn">Ocultar detalhes</button>
+      </div>
+    </div>
+
+    <aside class="ceur-card" aria-label="Parâmetros editáveis da simulação">
+      <div class="ceur-ctrl-head">
+        <div>
+          <h3 class="ceur-ctrl-title">Ajustar simulação</h3>
+          <p class="ceur-ctrl-sub">Edite valor, cotação e spreads</p>
+        </div>
+        <button type="button" id="ceur-reset" class="ceur-reset" hidden>Restaurar</button>
+      </div>
+
+      <div class="ceur-field">
+        <label class="ceur-label" for="ceur-amount">Quanto você quer levar (€)</label>
+        <div class="ceur-input-wrap" style="margin-top:6px;">
+          <span class="ceur-prefix" aria-hidden="true">€</span>
+          <input id="ceur-amount" class="ceur-input ceur-tabular" type="text" inputmode="decimal" value="1000" placeholder="1000">
+        </div>
+        <div class="ceur-presets" id="ceur-presets">
+          <button type="button" data-val="500">€ 500</button>
+          <button type="button" data-val="1000" class="is-active">€ 1.000</button>
+          <button type="button" data-val="2000">€ 2.000</button>
+          <button type="button" data-val="5000">€ 5.000</button>
+        </div>
+      </div>
+
+      <div class="ceur-field ceur-field-sep">
+        <div class="ceur-label-row">
+          <label class="ceur-label" for="ceur-rate">Cotação Base do Euro (R$)</label>
+          <span id="ceur-rate-date" class="ceur-hint ceur-tabular">Câmbio comercial</span>
+        </div>
+        <div class="ceur-input-wrap">
+          <span class="ceur-prefix" aria-hidden="true">R$</span>
+          <input id="ceur-rate" class="ceur-input has-rs ceur-tabular" type="text" inputmode="decimal" value="6,08" placeholder="6,08">
+        </div>
+      </div>
+
+      <div class="ceur-field ceur-field-sep">
+        <div class="ceur-label-row" style="margin-bottom:10px;">
+          <span class="ceur-label">Spread cambial por opção</span>
+          <span class="ceur-hint">médias estimadas editáveis</span>
+        </div>
+        <div id="ceur-spreads-ctrl"></div>
+      </div>
+
+      <div class="ceur-formula-note">
+        <strong>Por que o valor de IOF varia em reais?</strong> A alíquota é idêntica (3,5%), mas incide sobre o valor já somado ao spread. Spread menor também paga menos imposto em R$.
+      </div>
+    </aside>
+  </div>
+
+  <p class="ceur-footer">Dados ilustrativos editáveis. IOF 3,5% (Decreto 12.499/2025). Simulação educativa.</p>
+
+  <script>
+    (function () {
+      const IOF_RATE = 0.035;
+      const DEFAULT_AMOUNT = 1000;
+      const DEFAULT_BASE_RATE = 6.08;
+      const FRANKFURTER_URL = "https://api.frankfurter.app/latest?from=EUR&to=BRL";
+      const METHODS = [
+        { id: "global", name: "Conta Global", shortDesc: "Cartão de débito em euro", defaultSpread: 1.2 },
+        { id: "cash", name: "Dinheiro em Espécie", shortDesc: "Papel-moeda em casa de câmbio", defaultSpread: 3.5 },
+        { id: "credit", name: "Cartão de Crédito Internacional", shortDesc: "Fatura em reais com spread bancário", defaultSpread: 4.5 }
+      ];
+
+      const state = {
+        amountInput: "1000",
+        rateInput: "6,08",
+        liveRate: null,
+        liveDate: null,
+        userEditedRate: false,
+        spreads: { global: 1.2, cash: 3.5, credit: 4.5 },
+        scale: "total",
+        showDetails: true
+      };
+
+      const el = {
+        titleEur: document.getElementById("ceur-title-eur"),
+        summaryLabel: document.getElementById("ceur-summary-label"),
+        summaryVal: document.getElementById("ceur-summary-val"),
+        summaryNote: document.getElementById("ceur-summary-note"),
+        bars: document.getElementById("ceur-bars"),
+        legend: document.getElementById("ceur-legend-items"),
+        toggleDetails: document.getElementById("ceur-toggle-details"),
+        scaleTotal: document.getElementById("ceur-scale-total"),
+        scaleZoom: document.getElementById("ceur-scale-zoom"),
+        amount: document.getElementById("ceur-amount"),
+        presets: document.getElementById("ceur-presets"),
+        rate: document.getElementById("ceur-rate"),
+        rateDate: document.getElementById("ceur-rate-date"),
+        spreadsCtrl: document.getElementById("ceur-spreads-ctrl"),
+        reset: document.getElementById("ceur-reset")
+      };
+
+      const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const fmtEUR = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+      const fmtPct = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
+      const parseNum = (raw) => {
+        const n = Number(String(raw).replace(/\s+/g, "").replace(",", "."));
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      };
+      const fmtDateBR = (iso) => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : null;
+      };
+
+      function buildSpreadControls() {
+        el.spreadsCtrl.innerHTML = METHODS.map((m) => `
+          <div class="ceur-spread-item">
+            <div class="ceur-spread-head">
+              <label class="ceur-label" for="ceur-slider-${m.id}">${m.name}</label>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input id="ceur-num-${m.id}" class="ceur-spread-num ceur-tabular" type="number" min="0" max="15" step="0.1" value="${state.spreads[m.id]}">
+                <span style="font-size:12.5px;font-weight:600;color:#475569;">%</span>
+              </div>
+            </div>
+            <input id="ceur-slider-${m.id}" class="ceur-slider" type="range" min="0" max="10" step="0.1" value="${Math.min(10, state.spreads[m.id])}">
+            <div class="ceur-spread-sub"><span>${m.shortDesc}</span><span class="ceur-tabular">IOF fixo 3,5%</span></div>
+          </div>
+        `).join("");
+
+        METHODS.forEach((m) => {
+          const slider = document.getElementById("ceur-slider-" + m.id);
+          const num = document.getElementById("ceur-num-" + m.id);
+          const sync = (val) => {
+            const clamped = Math.max(0, Math.min(15, Number.isFinite(val) ? val : 0));
+            state.spreads[m.id] = clamped;
+            slider.value = Math.min(10, clamped);
+            num.value = clamped;
+            render();
+          };
+          slider.addEventListener("input", (e) => sync(parseFloat(e.target.value)));
+          num.addEventListener("input", (e) => sync(parseFloat(e.target.value)));
+        });
+      }
+
+      function render() {
+        const amount = Math.min(parseNum(state.amountInput), 1000000);
+        const baseRate = Math.min(parseNum(state.rateInput), 100);
+        el.titleEur.textContent = fmtEUR(amount);
+
+        Array.from(el.presets.querySelectorAll("button")).forEach((btn) => {
+          btn.classList.toggle("is-active", Number(btn.dataset.val) === amount);
+        });
+
+        const refRate = state.liveRate || DEFAULT_BASE_RATE;
+        const dirty = amount !== DEFAULT_AMOUNT ||
+          Math.abs(baseRate - refRate) > 0.005 ||
+          state.spreads.global !== 1.2 || state.spreads.cash !== 3.5 || state.spreads.credit !== 4.5;
+        el.reset.hidden = !dirty;
+
+        const results = METHODS.map((m) => {
+          const spreadPct = state.spreads[m.id];
+          const baseBRL = amount * baseRate;
+          const spreadBRL = baseBRL * (spreadPct / 100);
+          const subtotal = baseBRL + spreadBRL;
+          const iofBRL = subtotal * IOF_RATE;
+          const totalBRL = subtotal + iofBRL;
+          const vet = amount > 0 ? totalBRL / amount : 0;
+          return { ...m, spreadPct, baseBRL, spreadBRL, iofBRL, totalBRL, vet };
+        }).sort((a, b) => a.totalBRL - b.totalBRL);
+
+        const cheapest = results[0];
+        const mostExp = results[results.length - 1];
+        const maxSavings = Math.max(0, mostExp.totalBRL - cheapest.totalBRL);
+        const allTied = results.every((r) => Math.abs(r.totalBRL - cheapest.totalBRL) < 0.01);
+
+        el.summaryLabel.textContent = allTied ? "Diferença atual entre as opções" : "Maior economia possível agora";
+        el.summaryVal.textContent = fmtBRL(maxSavings);
+        el.summaryNote.innerHTML = allTied
+          ? ""
+          : `usando <strong>${cheapest.name}</strong> em vez de ${mostExp.name}`;
+
+        const diff = mostExp.totalBRL - cheapest.totalBRL;
+        const chartMin = state.scale === "total"
+          ? 0
+          : (diff < 0.01 ? Math.max(0, cheapest.totalBRL * 0.9) : Math.max(0, cheapest.totalBRL - diff * 0.55));
+        const chartRange = Math.max(mostExp.totalBRL - chartMin, 0.01);
+
+        el.bars.innerHTML = results.map((item) => {
+          const isMin = Math.abs(item.totalBRL - cheapest.totalBRL) < 0.01;
+          const isMax = Math.abs(item.totalBRL - mostExp.totalBRL) < 0.01;
+          const savings = Math.max(0, mostExp.totalBRL - item.totalBRL);
+          const tier = allTied ? ["tier-tie", "Mesmo custo"] : isMin ? ["tier-min", "Mais econômica"] : isMax ? ["tier-max", "Mais cara"] : ["tier-mid", "Intermediária"];
+          const widthPct = amount > 0 && baseRate > 0 ? Math.max(8, Math.min(100, ((item.totalBRL - chartMin) / chartRange) * 100)) : 0;
+          const bShare = item.totalBRL > 0 ? (item.baseBRL / item.totalBRL) * 100 : 0;
+          const sShare = item.totalBRL > 0 ? (item.spreadBRL / item.totalBRL) * 100 : 0;
+          const iShare = item.totalBRL > 0 ? (item.iofBRL / item.totalBRL) * 100 : 0;
+
+          const segs = (state.scale === "total" && state.showDetails)
+            ? `<div class="ceur-seg ceur-seg-base" style="width:${bShare}%"></div>
+               <div class="ceur-seg ceur-seg-spread" style="width:${sShare}%"></div>
+               <div class="ceur-seg ceur-seg-iof" style="width:${iShare}%"></div>`
+            : `<div class="ceur-seg ceur-seg-spread" style="width:100%"></div>`;
+
+          const savText = allTied
+            ? "Sem diferença de custo"
+            : savings > 0.009 ? `Você economiza ${fmtBRL(savings)}` : "Referência mais cara";
+
+          return `
+            <article class="ceur-bar-card ${tier[0]}">
+              <div class="ceur-bar-head">
+                <div>
+                  <div class="ceur-tier-tag">
+                    <span>${tier[1]}</span> · <span class="ceur-tier-spread ceur-tabular">Spread ${fmtPct(item.spreadPct)}</span>
+                  </div>
+                  <h4 class="ceur-method-name">${item.name}</h4>
+                </div>
+                <div class="ceur-bar-right">
+                  <p class="ceur-total ceur-tabular">${fmtBRL(item.totalBRL)}</p>
+                  <p class="ceur-savings ceur-tabular">${savText}</p>
+                </div>
+              </div>
+              <div class="ceur-track">
+                <div class="ceur-fill" style="width:100%;transform:scaleX(${Math.max(0.01, widthPct / 100)});">${segs}</div>
+              </div>
+              <div class="ceur-bar-foot ceur-tabular">
+                <span>Câmbio efetivo (VET): <strong>${fmtBRL(item.vet)}/€</strong></span>
+                ${state.showDetails ? `<span>Spread ${fmtBRL(item.spreadBRL)} · IOF 3,5% (${fmtBRL(item.iofBRL)})</span>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        el.legend.innerHTML = (state.scale === "total" && state.showDetails)
+          ? `<span><span class="ceur-dot" style="background:#94a3b8;"></span>Base (${fmtBRL(baseRate)}/€)</span>
+             <span><span class="ceur-dot" style="background:#475569;"></span>Spread</span>
+             <span><span class="ceur-dot" style="background:#0f172a;"></span>IOF 3,5%</span>`
+          : `<span>${state.scale === "zoom" ? `Eixo ampliado a partir de ${fmtBRL(chartMin)} para destacar a diferença` : "Escala integral a partir de R$ 0,00"}</span>`;
+        el.toggleDetails.textContent = state.showDetails ? "Ocultar detalhes" : "Mostrar detalhes";
+      }
+
+      el.amount.addEventListener("input", (e) => { state.amountInput = e.target.value; render(); });
+      el.rate.addEventListener("input", (e) => { state.userEditedRate = true; state.rateInput = e.target.value; render(); });
+      el.presets.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-val]");
+        if (!btn) return;
+        state.amountInput = btn.dataset.val;
+        el.amount.value = btn.dataset.val;
+        render();
+      });
+      el.scaleTotal.addEventListener("click", () => {
+        state.scale = "total"; el.scaleTotal.classList.add("is-active"); el.scaleZoom.classList.remove("is-active"); render();
+      });
+      el.scaleZoom.addEventListener("click", () => {
+        state.scale = "zoom"; el.scaleZoom.classList.add("is-active"); el.scaleTotal.classList.remove("is-active"); render();
+      });
+      el.toggleDetails.addEventListener("click", () => { state.showDetails = !state.showDetails; render(); });
+      el.reset.addEventListener("click", () => {
+        state.userEditedRate = false;
+        state.amountInput = "1000";
+        state.rateInput = (state.liveRate || DEFAULT_BASE_RATE).toFixed(2).replace(".", ",");
+        state.spreads = { global: 1.2, cash: 3.5, credit: 4.5 };
+        el.amount.value = state.amountInput;
+        el.rate.value = state.rateInput;
+        buildSpreadControls();
+        render();
+      });
+
+      buildSpreadControls();
+      render();
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      fetch(FRANKFURTER_URL, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data) => {
+          const val = data && data.rates && data.rates.BRL;
+          if (typeof val === "number" && Number.isFinite(val) && val > 0) {
+            state.liveRate = val;
+            const d = fmtDateBR(data.date);
+            if (d) { state.liveDate = d; el.rateDate.textContent = "BCE: " + d; }
+            if (!state.userEditedRate) {
+              state.rateInput = val.toFixed(2).replace(".", ",");
+              el.rate.value = state.rateInput;
+            }
+            render();
+          }
+        })
+        .catch(() => {})
+        .finally(() => clearTimeout(timer));
+    })();
+  </script>
+</section>
+<!-- FIM: Comparador do Euro Real (Sensory Europe) -->
 </body>
 </html>
