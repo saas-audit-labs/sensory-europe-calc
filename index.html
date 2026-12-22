@@ -8,6 +8,9 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://guias.sensoryeurope.com/" />
 
+  <!-- Biblioteca leve para desenhar o QR Code direto no card PNG (sem bloqueio de CORS) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+
   <!-- Schema.org: WebApplication + FAQPage (GEO / IA) -->
   <script type="application/ld+json">
   {
@@ -285,6 +288,50 @@
     input[type="text"]:focus,
     select:focus {
       border-color: var(--gold-light);
+    }
+
+    /* Botão de Gerar Card PNG Compartilhável */
+    .btn-share-card {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: var(--gold-light);
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-family: inherit;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-share-card:hover {
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .btn-share-card:active {
+      transform: scale(0.985);
+    }
+
+    .btn-share-card.is-comp {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6EE7B7;
+    }
+
+    .btn-share-card.is-comp:hover {
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .btn-share-card.is-done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: #6EE7B7;
     }
 
     /* Resultado Financeiro */
@@ -1101,6 +1148,10 @@
         <div class="alert-iof" id="iofTip">
           💡 <strong>Economia no câmbio:</strong> Com o imposto federal igual de <strong class="tabular">3,5%</strong> (IOF), usar Conta Global em vez de cartão tradicional economiza cerca de <strong class="tabular" id="savingsBrl">R$ 340</strong> em taxas escondidas do banco.
         </div>
+
+        <button type="button" id="btn-share-calc" class="btn-share-card" onclick="generateShareCard('calc')">
+          📲 Salvar Card da Simulação (PNG com QR Code)
+        </button>
       </div>
 
       <!-- Oferta Kit Europa Anti-Perrengue 2026 -->
@@ -1152,6 +1203,10 @@
           <div id="ceur-legend-items" class="ceur-legend-items"></div>
           <button type="button" id="ceur-toggle-details" class="ceur-link-btn">Ocultar detalhes</button>
         </div>
+
+        <button type="button" id="btn-share-comp" class="btn-share-card is-comp" onclick="generateShareCard('comp')">
+          📲 Salvar Card Comparativo (PNG com QR Code)
+        </button>
       </div>
 
       <div class="card">
@@ -1314,8 +1369,9 @@
       credit: 0.045
     };
 
-    // Ponte de sincronia entre Aba 1 e Aba 2
+    // Pontes de estado para sincronia e geração do Card PNG
     window.syncEurRateToComp = null;
+    window.LAST_COMP_SNAPSHOT = null;
 
     function switchTab(tab) {
       const map = [
@@ -1338,7 +1394,6 @@
       const taxas = window.SENSORY_DATA && window.SENSORY_DATA.taxas;
       if (!taxas || typeof taxas !== 'object') return fallbackTax;
 
-      // Suporta estruturas comuns (por região ou por cidade de referência)
       const direct = taxas[region];
       if (typeof direct === 'number' && direct >= 0) return direct;
       if (direct && typeof direct.valor_eur === 'number') return direct.valor_eur;
@@ -1478,7 +1533,6 @@
         return Number.isFinite(n) && n >= 0 ? n : 0;
       };
 
-      // Permite que a Aba 1 atualize a Aba 2 em tempo real
       window.syncEurRateToComp = (val) => {
         state.userEditedRate = true;
         state.rateInput = val.toFixed(2).replace(".", ",");
@@ -1547,6 +1601,18 @@
         const maxSavings = Math.max(0, mostExp.totalBRL - cheapest.totalBRL);
         const allTied = results.every((r) => Math.abs(r.totalBRL - cheapest.totalBRL) < 0.01);
 
+        // Salva retrato atual para o Card PNG da Aba 2
+        window.LAST_COMP_SNAPSHOT = {
+          amount,
+          baseRate,
+          iofPct: IOF_GLOBAL * 100,
+          results,
+          cheapest,
+          mostExp,
+          maxSavings,
+          allTied
+        };
+
         el.summaryLabel.textContent = allTied ? "Diferença atual entre as opções" : "Maior economia possível agora";
         el.summaryVal.textContent = fmtBRL(maxSavings);
         el.summaryNote.innerHTML = allTied ? "" : `usando <strong>${cheapest.name}</strong> em vez de ${mostExp.name}`;
@@ -1613,7 +1679,6 @@
         state.userEditedRate = true;
         state.rateInput = e.target.value;
         render();
-        // Sincroniza de volta para a Aba 1 (Calculadora)
         const parsed = parseNum(e.target.value);
         if (parsed > 0) {
           const mainRateInput = document.getElementById("eurRate");
@@ -1650,7 +1715,6 @@
         calculate();
       });
 
-      // Sincroniza com o câmbio, IOF e taxas carregados do GitHub
       window.addEventListener("sensoryDataLoaded", (evt) => {
         const data = evt.detail;
         if (data && data.regras && data.regras.iof_brasil) {
@@ -1685,6 +1749,343 @@
       buildSpreadControls();
       render();
     })();
+
+    // --- GERADOR DE CARD PNG COMPARTILHÁVEL (1080×1350 px + QR Code) ---
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawQrOnCanvas(ctx, url, x, y, size) {
+      // Fundo branco arredondado para leitura fácil da câmera
+      ctx.fillStyle = "#FFFFFF";
+      drawRoundRect(ctx, x - 14, y - 14, size + 28, size + 28, 18);
+      ctx.fill();
+
+      if (typeof window.qrcode === "function") {
+        try {
+          const qr = window.qrcode(0, "M");
+          qr.addData(url);
+          qr.make();
+          const count = qr.getModuleCount();
+          const cell = size / count;
+          ctx.fillStyle = "#09090B";
+          for (let row = 0; row < count; row++) {
+            for (let col = 0; col < count; col++) {
+              if (qr.isDark(row, col)) {
+                ctx.fillRect(
+                  x + Math.floor(col * cell),
+                  y + Math.floor(row * cell),
+                  Math.ceil(cell),
+                  Math.ceil(cell)
+                );
+              }
+            }
+          }
+          return true;
+        } catch (err) {
+          // Segue para fallback textual
+        }
+      }
+
+      // Fallback caso esteja sem internet e a biblioteca não tenha carregado
+      ctx.fillStyle = "#18181B";
+      ctx.font = "700 20px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("guias.", x + size / 2, y + size / 2 - 14);
+      ctx.fillText("sensoryeurope", x + size / 2, y + size / 2 + 12);
+      ctx.fillText(".com", x + size / 2, y + size / 2 + 38);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      return false;
+    }
+
+    function generateShareCard(mode) {
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const SHARE_URL = "https://guias.sensoryeurope.com/?utm_source=card";
+      const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif';
+
+      // Fundo principal com leve degradê
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#141418");
+      bgGrad.addColorStop(1, "#09090B");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Moldura sutil externa
+      ctx.strokeStyle = "#27272A";
+      ctx.lineWidth = 3;
+      drawRoundRect(ctx, 32, 32, W - 64, H - 64, 34);
+      ctx.stroke();
+
+      // Badge superior
+      const badgeColor = mode === "comp" ? "#10B981" : "#F59E0B";
+      ctx.fillStyle = mode === "comp" ? "rgba(16, 185, 129, 0.14)" : "rgba(245, 158, 11, 0.14)";
+      ctx.strokeStyle = mode === "comp" ? "rgba(16, 185, 129, 0.45)" : "rgba(245, 158, 11, 0.45)";
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, 84, 88, 370, 52, 26);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = badgeColor;
+      ctx.font = `800 22px ${FONT}`;
+      ctx.fillText("SENSORY EUROPE • 2026", 116, 122);
+
+      // Data de geração à direita
+      const hoje = new Date().toLocaleDateString("pt-BR");
+      ctx.fillStyle = "#A1A1AA";
+      ctx.font = `600 22px ${FONT}`;
+      ctx.textAlign = "right";
+      ctx.fillText(`Simulado em ${hoje}`, W - 84, 122);
+      ctx.textAlign = "left";
+
+      if (mode === "calc") {
+        // Dados da Aba 1
+        const days = Math.max(1, parseFloat(document.getElementById("days").value) || 1);
+        const travelers = Math.max(1, parseFloat(document.getElementById("travelers").value) || 1);
+        const regionSel = document.getElementById("region");
+        const regionLabel = regionSel.options[regionSel.selectedIndex].text;
+        const eurRate = Math.max(1, parseFloat(document.getElementById("eurRate").value) || 6.08);
+        const totalEurTxt = document.getElementById("totalEur").textContent;
+        const totalBrlTxt = document.getElementById("totalBrl").textContent;
+        const subOpsTxt = document.getElementById("subOps").textContent;
+        const subTaxTxt = document.getElementById("subTax").textContent;
+        const dailyGroupTxt = document.getElementById("dailyGroupBrl").textContent;
+        const bufferEurTxt = document.getElementById("bufferEur").textContent;
+        const savingsBrlTxt = document.getElementById("savingsBrl").textContent;
+
+        ctx.fillStyle = "#FAFAFA";
+        ctx.font = `800 50px ${FONT}`;
+        ctx.fillText("Orçamento Real da Viagem", 84, 224);
+
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = `500 27px ${FONT}`;
+        ctx.fillText(`${regionLabel}  •  ${days} dias  •  ${travelers} viajante(s)`, 84, 272);
+
+        // Cartão principal de totais
+        ctx.fillStyle = "#18181B";
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+        ctx.lineWidth = 3;
+        drawRoundRect(ctx, 84, 326, W - 168, 250, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = `700 22px ${FONT}`;
+        ctx.fillText("TOTAL ESTIMADO NA EUROPA", 130, 392);
+        ctx.textAlign = "right";
+        ctx.fillText("CUSTO REAL EM REAIS", W - 130, 392);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "#F59E0B";
+        ctx.font = `800 68px ${FONT}`;
+        ctx.fillText(totalEurTxt, 130, 480);
+
+        ctx.fillStyle = "#10B981";
+        ctx.font = `800 54px ${FONT}`;
+        ctx.textAlign = "right";
+        ctx.fillText(totalBrlTxt, W - 130, 475);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = `500 22px ${FONT}`;
+        ctx.fillText(`Euro base: R$ ${eurRate.toFixed(2).replace(".", ",")}  •  Imposto IOF: ${(IOF_GLOBAL * 100).toFixed(1).replace(".", ",")}%`, 130, 538);
+
+        // Linhas de detalhamento
+        const rows = [
+          ["Alimentação + Transporte + Passeios", subOpsTxt],
+          ["Taxa do hotel (paga no balcão)", subTaxTxt],
+          ["Média diária do grupo", dailyGroupTxt],
+          ["Reserva de segurança sugerida (+15%)", bufferEurTxt]
+        ];
+
+        ctx.fillStyle = "#18181B";
+        ctx.strokeStyle = "#3F3F46";
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, 84, 610, W - 168, 270, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        rows.forEach((r, idx) => {
+          const y = 668 + idx * 60;
+          ctx.fillStyle = "#A1A1AA";
+          ctx.font = `500 26px ${FONT}`;
+          ctx.fillText(r[0], 130, y);
+
+          ctx.fillStyle = "#FAFAFA";
+          ctx.font = `700 28px ${FONT}`;
+          ctx.textAlign = "right";
+          ctx.fillText(r[1], W - 130, y);
+          ctx.textAlign = "left";
+
+          if (idx < rows.length - 1) {
+            ctx.strokeStyle = "#27272A";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(130, y + 20);
+            ctx.lineTo(W - 130, y + 20);
+            ctx.stroke();
+          }
+        });
+
+        // Destaque de economia no câmbio
+        ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, 84, 912, W - 168, 92, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#6EE7B7";
+        ctx.font = `700 25px ${FONT}`;
+        ctx.fillText(`💡 Economia na Conta Global vs. Cartão BR: ${savingsBrlTxt}`, 124, 967);
+      } else {
+        // Dados da Aba 2 (Comparador)
+        const snap = window.LAST_COMP_SNAPSHOT;
+        if (!snap) return;
+
+        const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        const fmtEUR = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+
+        ctx.fillStyle = "#FAFAFA";
+        ctx.font = `800 48px ${FONT}`;
+        ctx.fillText(`Comparador do Euro: ${fmtEUR(snap.amount)}`, 84, 224);
+
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = `500 26px ${FONT}`;
+        ctx.fillText(`Imposto igual de ${snap.iofPct.toFixed(1).replace(".", ",")}% (IOF)  •  Euro base R$ ${snap.baseRate.toFixed(2).replace(".", ",")}`, 84, 272);
+
+        // Box resumo da maior economia
+        ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
+        ctx.lineWidth = 3;
+        drawRoundRect(ctx, 84, 326, W - 168, 168, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#6EE7B7";
+        ctx.font = `700 22px ${FONT}`;
+        ctx.fillText("MAIOR ECONOMIA POSSÍVEL AGORA", 130, 384);
+
+        ctx.fillStyle = "#10B981";
+        ctx.font = `800 62px ${FONT}`;
+        ctx.fillText(fmtBRL(snap.maxSavings), 130, 456);
+
+        ctx.fillStyle = "#FAFAFA";
+        ctx.font = `600 24px ${FONT}`;
+        ctx.textAlign = "right";
+        ctx.fillText(snap.allTied ? "Mesmo custo entre as opções" : `com ${snap.cheapest.name}`, W - 130, 450);
+        ctx.textAlign = "left";
+
+        // 3 Barras comparativas
+        const maxTotal = Math.max(snap.mostExp.totalBRL, 1);
+        const palette = [
+          { bg: "rgba(16, 185, 129, 0.10)", border: "rgba(16, 185, 129, 0.5)", bar: "#10B981", tag: "Mais econômica", tagColor: "#34D399" },
+          { bg: "rgba(245, 158, 11, 0.08)", border: "rgba(245, 158, 11, 0.4)", bar: "#F59E0B", tag: "Intermediária", tagColor: "#FBBF24" },
+          { bg: "rgba(220, 38, 38, 0.10)", border: "rgba(220, 38, 38, 0.45)", bar: "#DC2626", tag: "Mais cara", tagColor: "#F87171" }
+        ];
+
+        snap.results.forEach((item, idx) => {
+          const p = palette[idx] || palette[1];
+          const y = 528 + idx * 164;
+
+          ctx.fillStyle = p.bg;
+          ctx.strokeStyle = p.border;
+          ctx.lineWidth = 2;
+          drawRoundRect(ctx, 84, y, W - 168, 144, 20);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = p.tagColor;
+          ctx.font = `700 20px ${FONT}`;
+          ctx.fillText(`${p.tag}  •  Taxa ${item.spreadPct.toFixed(1).replace(".", ",")}%`, 122, y + 40);
+
+          ctx.fillStyle = "#FAFAFA";
+          ctx.font = `800 30px ${FONT}`;
+          ctx.fillText(item.name, 122, y + 80);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#FAFAFA";
+          ctx.font = `800 34px ${FONT}`;
+          ctx.fillText(fmtBRL(item.totalBRL), W - 122, y + 66);
+
+          ctx.fillStyle = "#A1A1AA";
+          ctx.font = `600 21px ${FONT}`;
+          ctx.fillText(`1 € real no bolso: ${fmtBRL(item.vet)}`, W - 122, y + 98);
+          ctx.textAlign = "left";
+
+          // Trilho e barra
+          const trackW = W - 244;
+          const fillW = Math.max(24, (item.totalBRL / maxTotal) * trackW);
+          ctx.fillStyle = "#27272A";
+          drawRoundRect(ctx, 122, y + 108, trackW, 18, 9);
+          ctx.fill();
+
+          ctx.fillStyle = p.bar;
+          drawRoundRect(ctx, 122, y + 108, fillW, 18, 9);
+          ctx.fill();
+        });
+      }
+
+      // Rodapé fixo com QR Code
+      ctx.fillStyle = "#18181B";
+      ctx.strokeStyle = "#3F3F46";
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, 84, 1044, W - 168, 224, 26);
+      ctx.fill();
+      ctx.stroke();
+
+      drawQrOnCanvas(ctx, SHARE_URL, 126, 1076, 160);
+
+      ctx.fillStyle = "#FAFAFA";
+      ctx.font = `800 34px ${FONT}`;
+      ctx.fillText("Faça sua simulação grátis", 344, 1134);
+
+      ctx.fillStyle = "#A1A1AA";
+      ctx.font = `500 24px ${FONT}`;
+      ctx.fillText("Escaneie o QR Code ou acesse:", 344, 1178);
+
+      ctx.fillStyle = "#10B981";
+      ctx.font = `700 28px ${FONT}`;
+      ctx.fillText("guias.sensoryeurope.com", 344, 1222);
+
+      // Baixa o arquivo PNG
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.download = mode === "comp"
+        ? "sensory-europe-comparador-2026.png"
+        : "sensory-europe-calculo-2026.png";
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Feedback rápido no botão clicado
+      const btnId = mode === "comp" ? "btn-share-comp" : "btn-share-calc";
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        const originalText = btn.textContent;
+        btn.classList.add("is-done");
+        btn.textContent = "✓ Card PNG salvo na galeria/downloads!";
+        setTimeout(() => {
+          btn.classList.remove("is-done");
+          btn.textContent = originalText;
+        }, 2500);
+      }
+    }
 
     // Inicializa cálculos da aba 1 ao carregar
     calculate();
