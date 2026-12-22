@@ -399,6 +399,48 @@
       color: #FCA5A5;
     }
 
+    .alert-immigration {
+      margin-top: 10px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #FDE68A;
+    }
+
+    /* Conversor rápido / Alerta da Maquininha */
+    .quick-conv-box {
+      background: var(--bg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .quick-conv-result {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .quick-conv-result strong {
+      color: var(--emerald);
+      font-size: 17px;
+    }
+
+    .quick-conv-tip {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #FDE68A;
+      line-height: 1.4;
+    }
+
     /* Banner CTA Kiwify */
     .cta-card {
       background: linear-gradient(135deg, #18181B 0%, #23190D 100%);
@@ -431,6 +473,21 @@
       font-size: 13px;
       color: var(--text-muted);
       margin-bottom: 14px;
+    }
+
+    .cta-anchor-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #A7F3D0;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .cta-anchor-box strong {
+      color: #FFFFFF;
     }
 
     .cta-list {
@@ -1149,8 +1206,12 @@
           💡 <strong>Economia no câmbio:</strong> Com o imposto federal igual de <strong class="tabular">3,5%</strong> (IOF), usar Conta Global em vez de cartão tradicional economiza cerca de <strong class="tabular" id="savingsBrl">R$ 340</strong> em taxas escondidas do banco.
         </div>
 
+        <div class="alert-immigration" id="immigrationTip">
+          🛂 <strong>Imigração &amp; biometria (EES ativo em 2026):</strong> leve em mão (salvo offline) comprovante de hospedagem, passagem de volta, seguro e extrato/limite da conta global cobrindo sua reserva de segurança.
+        </div>
+
         <button type="button" id="btn-share-calc" class="btn-share-card" onclick="generateShareCard('calc')">
-          📲 Salvar Card da Simulação (PNG com QR Code)
+          📲 Compartilhar / Salvar Card (PNG com QR Code)
         </button>
       </div>
 
@@ -1158,6 +1219,9 @@
       <div class="cta-card">
         <span class="cta-tag">Guia Oficial Sensory Europe 2026</span>
         <h2>Vai embarcar para a Europa em 2026? Evite multas, golpes e perrengues na imigração.</h2>
+        <div class="cta-anchor-box" id="cta-anchor-calc">
+          Sua economia estimada no câmbio já paga o <strong>Kit (R$ 67)</strong> com folga para o seu primeiro jantar na Europa.
+        </div>
         <p>Tenha no seu celular (100% offline) o <strong>Kit Europa Anti-Perrengue 2026</strong>: Manual Visual + Áudio-Guia de Bolso para ouvir no avião.</p>
         <ul class="cta-list">
           <li><strong>15 Cartões de Defesa Verbal</strong> com pronúncia simples para mostrar na tela em transportes, restaurantes e emergências</li>
@@ -1205,7 +1269,7 @@
         </div>
 
         <button type="button" id="btn-share-comp" class="btn-share-card is-comp" onclick="generateShareCard('comp')">
-          📲 Salvar Card Comparativo (PNG com QR Code)
+          📲 Compartilhar / Salvar Card Comparativo (PNG)
         </button>
       </div>
 
@@ -1241,6 +1305,19 @@
           <div id="ceur-spreads-ctrl"></div>
         </div>
 
+        <!-- Conversor Rápido de 3 segundos (Alerta da Maquininha) -->
+        <div class="quick-conv-box">
+          <div class="field" style="margin-bottom: 0;">
+            <label for="quickEurInput">💳 Alerta da Maquininha — conta rápida (€)</label>
+            <input id="quickEurInput" class="tabular" type="number" min="0" step="1" value="45" placeholder="Ex.: 45" oninput="updateQuickConv()" />
+          </div>
+          <div class="quick-conv-result tabular">
+            <span>Na Conta Global sai por: <strong id="quickGlobalBrl">R$ 0,00</strong></span>
+            <span>No Cartão BR: <span id="quickCreditBrl" style="color:#FCA5A5;font-weight:700;">R$ 0,00</span></span>
+          </div>
+          <p class="quick-conv-tip">⚠️ <strong>Regra de ouro no caixa:</strong> se a maquininha perguntar entre <strong>EUR</strong> ou <strong>BRL</strong>, escolha sempre <strong>EUR</strong> para fugir da conversão escondida.</p>
+        </div>
+
         <div class="ceur-formula-note">
           <strong>Por que o valor do imposto (IOF) muda em reais?</strong> O percentual é igual (3,5%), mas é cobrado em cima do valor já somado à taxa do banco. Taxa menor também paga menos imposto em R$.
         </div>
@@ -1249,6 +1326,9 @@
       <div class="cta-card">
         <span class="cta-tag">Proteja seu dinheiro na Europa</span>
         <h2>Quer evitar a pegadinha da maquininha ("pagar em reais")?</h2>
+        <div class="cta-anchor-box" id="cta-anchor-comp">
+          A economia que você acabou de simular paga o <strong>Kit (R$ 67)</strong> e evita perder dinheiro em taxas escondidas.
+        </div>
         <p>O <strong>Kit Europa Anti-Perrengue 2026</strong> mostra passo a passo o que apertar na maquininha, traz cartões de defesa verbal e funciona 100% sem internet.</p>
         <a href="https://pay.kiwify.com.br/PSGOsON" target="_blank" rel="noopener noreferrer" class="btn-cta">
           Baixar Kit Europa Anti-Perrengue 2026 — R$ 67
@@ -1343,6 +1423,9 @@
   </footer>
 
   <script>
+    const KIT_PRICE_BRL = 67;
+    const STORAGE_KEY = 'sensory_europe_state_v1';
+
     const PRESETS = {
       iberia: {
         eco: { food: 28, transport: 9, tickets: 12, tax: 4 },
@@ -1369,9 +1452,51 @@
       credit: 0.045
     };
 
-    // Pontes de estado para sincronia e geração do Card PNG
+    // Pontes de estado para sincronia, memória local e Card PNG
     window.syncEurRateToComp = null;
+    window.updateQuickConv = null;
     window.LAST_COMP_SNAPSHOT = null;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStatePatch(patch) {
+      try {
+        const current = loadSavedState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, ...patch }));
+      } catch (e) {
+        // Ignora erro caso o navegador bloqueie armazenamento local
+      }
+    }
+
+    function formatBRLSimple(val) {
+      return val.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        maximumFractionDigits: 0
+      });
+    }
+
+    // Ancoragem dinâmica ligando a economia em R$ ao preço do Kit (R$ 67)
+    function updateAnchorCopy(elementId, savingsBrl) {
+      const box = document.getElementById(elementId);
+      if (!box) return;
+      if (savingsBrl >= KIT_PRICE_BRL * 1.5) {
+        const times = Math.floor(savingsBrl / KIT_PRICE_BRL);
+        const leftover = Math.max(0, savingsBrl - KIT_PRICE_BRL);
+        box.innerHTML = `Essa economia de <strong>${formatBRLSimple(savingsBrl)}</strong> paga o <strong>Kit (R$ 67)</strong> ${times}× e ainda sobram <strong>${formatBRLSimple(leftover)}</strong> para aproveitar na Europa.`;
+      } else if (savingsBrl >= KIT_PRICE_BRL) {
+        box.innerHTML = `Só a economia de <strong>${formatBRLSimple(savingsBrl)}</strong> no câmbio já paga o <strong>Kit Europa Anti-Perrengue (R$ 67)</strong> inteiro.`;
+      } else {
+        box.innerHTML = `Por apenas <strong>R$ 67</strong> (menos que um jantar para dois na Europa), você evita multas, golpes e perrengues na viagem.`;
+      }
+    }
 
     function switchTab(tab) {
       const map = [
@@ -1446,9 +1571,25 @@
       return eur * baseRate * (1 + SPREAD_PCTS[methodKey]) * (1 + IOF_GLOBAL);
     }
 
+    function restoreCalcInputs() {
+      const s = loadSavedState();
+      if (s.days) document.getElementById('days').value = s.days;
+      if (s.travelers) document.getElementById('travelers').value = s.travelers;
+      if (s.region && PRESETS[s.region]) document.getElementById('region').value = s.region;
+      if (s.style && PRESETS.iberia[s.style]) document.getElementById('style').value = s.style;
+      if (s.eurRate) document.getElementById('eurRate').value = s.eurRate;
+      if (s.paymentMethod) document.getElementById('paymentMethod').value = s.paymentMethod;
+      if (Number.isFinite(Number(s.foodDay))) document.getElementById('foodDay').value = s.foodDay;
+      if (Number.isFinite(Number(s.transportDay))) document.getElementById('transportDay').value = s.transportDay;
+      if (Number.isFinite(Number(s.ticketsDay))) document.getElementById('ticketsDay').value = s.ticketsDay;
+      if (Number.isFinite(Number(s.cityTax))) document.getElementById('cityTax').value = s.cityTax;
+    }
+
     function calculate() {
       const days = Math.max(1, parseFloat(document.getElementById('days').value) || 1);
       const travelers = Math.max(1, parseFloat(document.getElementById('travelers').value) || 1);
+      const region = document.getElementById('region').value;
+      const style = document.getElementById('style').value;
       const eurRate = Math.max(1, parseFloat(document.getElementById('eurRate').value) || 6.08);
       const payment = document.getElementById('paymentMethod').value;
 
@@ -1476,6 +1617,19 @@
       document.getElementById('dailyGroupBrl').textContent = formatCurrency(dailyGroupBrl, 'BRL') + ' / dia';
       document.getElementById('bufferEur').textContent = formatCurrency(bufferEur, 'EUR');
       document.getElementById('savingsBrl').textContent = formatCurrency(savingsBrl, 'BRL');
+
+      // Atualiza frase de ancoragem na Aba 1
+      updateAnchorCopy('cta-anchor-calc', savingsBrl);
+
+      // Atualiza memória local no celular
+      saveStatePatch({
+        days, travelers, region, style, eurRate, paymentMethod: payment,
+        foodDay: food, transportDay: transport, ticketsDay: tickets, cityTax: tax
+      });
+
+      if (typeof window.updateQuickConv === 'function') {
+        window.updateQuickConv();
+      }
     }
 
     function copySosText() {
@@ -1491,6 +1645,10 @@
     (function initComparador() {
       const DEFAULT_AMOUNT = 1000;
       const DEFAULT_BASE_RATE = 6.08;
+      const saved = loadSavedState();
+      const params = new URLSearchParams(window.location.search);
+      const urlValor = params.get("valor");
+
       const METHODS = [
         { id: "global", name: "Conta Global", shortDesc: "Cartão de débito em euro", defaultSpread: 1.2 },
         { id: "cash", name: "Dinheiro em Espécie", shortDesc: "Papel-moeda em casa de câmbio", defaultSpread: 3.5 },
@@ -1498,11 +1656,17 @@
       ];
 
       const state = {
-        amountInput: "1000",
-        rateInput: "6,08",
+        amountInput: (urlValor && !isNaN(Number(urlValor))) ? String(urlValor) : (saved.compAmount || "1000"),
+        rateInput: saved.compRate || "6,08",
         liveRate: null,
-        userEditedRate: false,
-        spreads: { global: 1.2, cash: 3.5, credit: 4.5 },
+        userEditedRate: Boolean(saved.compRate),
+        spreads: (saved.compSpreads && typeof saved.compSpreads === "object")
+          ? {
+              global: Number(saved.compSpreads.global) >= 0 ? Number(saved.compSpreads.global) : 1.2,
+              cash: Number(saved.compSpreads.cash) >= 0 ? Number(saved.compSpreads.cash) : 3.5,
+              credit: Number(saved.compSpreads.credit) >= 0 ? Number(saved.compSpreads.credit) : 4.5
+            }
+          : { global: 1.2, cash: 3.5, credit: 4.5 },
         scale: "total",
         showDetails: true
       };
@@ -1525,12 +1689,29 @@
         reset: document.getElementById("ceur-reset")
       };
 
+      // Aplica valor inicial vindo da URL ou memória local
+      el.amount.value = state.amountInput;
+      el.rate.value = state.rateInput;
+
       const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       const fmtEUR = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
       const fmtPct = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
       const parseNum = (raw) => {
         const n = Number(String(raw).replace(/\s+/g, "").replace(",", "."));
         return Number.isFinite(n) && n >= 0 ? n : 0;
+      };
+
+      window.updateQuickConv = () => {
+        const quickEl = document.getElementById("quickEurInput");
+        const outGlobal = document.getElementById("quickGlobalBrl");
+        const outCredit = document.getElementById("quickCreditBrl");
+        if (!quickEl || !outGlobal || !outCredit) return;
+        const eurVal = Math.max(0, parseFloat(quickEl.value) || 0);
+        const baseRate = parseNum(state.rateInput) || DEFAULT_BASE_RATE;
+        const gTotal = eurVal * baseRate * (1 + state.spreads.global / 100) * (1 + IOF_GLOBAL);
+        const cTotal = eurVal * baseRate * (1 + state.spreads.credit / 100) * (1 + IOF_GLOBAL);
+        outGlobal.textContent = fmtBRL(gTotal);
+        outCredit.textContent = fmtBRL(cTotal);
       };
 
       window.syncEurRateToComp = (val) => {
@@ -1612,6 +1793,19 @@
           maxSavings,
           allTied
         };
+
+        // Atualiza frase de ancoragem na Aba 2
+        updateAnchorCopy('cta-anchor-comp', maxSavings);
+
+        // Atualiza conversor rápido da maquininha
+        window.updateQuickConv();
+
+        // Salva estado do Comparador no celular
+        saveStatePatch({
+          compAmount: state.amountInput,
+          compRate: state.rateInput,
+          compSpreads: state.spreads
+        });
 
         el.summaryLabel.textContent = allTied ? "Diferença atual entre as opções" : "Maior economia possível agora";
         el.summaryVal.textContent = fmtBRL(maxSavings);
@@ -1738,7 +1932,7 @@
             el.rateDate.textContent = `(BCE ${d}/${m}/${a})`;
           }
         }
-        if (data && data.taxas) {
+        if (data && data.taxas && !loadSavedState().region) {
           applyPreset();
         } else {
           calculate();
@@ -1750,7 +1944,7 @@
       render();
     })();
 
-    // --- GERADOR DE CARD PNG COMPARTILHÁVEL (1080×1350 px + QR Code) ---
+    // --- GERADOR DE CARD PNG COMPARTILHÁVEL (1080×1350 px + QR Code + Web Share API) ---
     function drawRoundRect(ctx, x, y, w, h, r) {
       const radius = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
@@ -1763,7 +1957,6 @@
     }
 
     function drawQrOnCanvas(ctx, url, x, y, size) {
-      // Fundo branco arredondado para leitura fácil da câmera
       ctx.fillStyle = "#FFFFFF";
       drawRoundRect(ctx, x - 14, y - 14, size + 28, size + 28, 18);
       ctx.fill();
@@ -1794,7 +1987,6 @@
         }
       }
 
-      // Fallback caso esteja sem internet e a biblioteca não tenha carregado
       ctx.fillStyle = "#18181B";
       ctx.font = "700 20px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
       ctx.textAlign = "center";
@@ -1815,23 +2007,22 @@
       canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      const SHARE_URL = "https://guias.sensoryeurope.com/?utm_source=card";
+      const SHARE_URL = mode === "comp"
+        ? "https://guias.sensoryeurope.com/?aba=comp&utm_source=card"
+        : "https://guias.sensoryeurope.com/?utm_source=card";
       const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif';
 
-      // Fundo principal com leve degradê
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
       bgGrad.addColorStop(0, "#141418");
       bgGrad.addColorStop(1, "#09090B");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Moldura sutil externa
       ctx.strokeStyle = "#27272A";
       ctx.lineWidth = 3;
       drawRoundRect(ctx, 32, 32, W - 64, H - 64, 34);
       ctx.stroke();
 
-      // Badge superior
       const badgeColor = mode === "comp" ? "#10B981" : "#F59E0B";
       ctx.fillStyle = mode === "comp" ? "rgba(16, 185, 129, 0.14)" : "rgba(245, 158, 11, 0.14)";
       ctx.strokeStyle = mode === "comp" ? "rgba(16, 185, 129, 0.45)" : "rgba(245, 158, 11, 0.45)";
@@ -1844,7 +2035,6 @@
       ctx.font = `800 22px ${FONT}`;
       ctx.fillText("SENSORY EUROPE • 2026", 116, 122);
 
-      // Data de geração à direita
       const hoje = new Date().toLocaleDateString("pt-BR");
       ctx.fillStyle = "#A1A1AA";
       ctx.font = `600 22px ${FONT}`;
@@ -1853,7 +2043,6 @@
       ctx.textAlign = "left";
 
       if (mode === "calc") {
-        // Dados da Aba 1
         const days = Math.max(1, parseFloat(document.getElementById("days").value) || 1);
         const travelers = Math.max(1, parseFloat(document.getElementById("travelers").value) || 1);
         const regionSel = document.getElementById("region");
@@ -1875,7 +2064,6 @@
         ctx.font = `500 27px ${FONT}`;
         ctx.fillText(`${regionLabel}  •  ${days} dias  •  ${travelers} viajante(s)`, 84, 272);
 
-        // Cartão principal de totais
         ctx.fillStyle = "#18181B";
         ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
         ctx.lineWidth = 3;
@@ -1904,7 +2092,6 @@
         ctx.font = `500 22px ${FONT}`;
         ctx.fillText(`Euro base: R$ ${eurRate.toFixed(2).replace(".", ",")}  •  Imposto IOF: ${(IOF_GLOBAL * 100).toFixed(1).replace(".", ",")}%`, 130, 538);
 
-        // Linhas de detalhamento
         const rows = [
           ["Alimentação + Transporte + Passeios", subOpsTxt],
           ["Taxa do hotel (paga no balcão)", subTaxTxt],
@@ -1941,7 +2128,6 @@
           }
         });
 
-        // Destaque de economia no câmbio
         ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
         ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
         ctx.lineWidth = 2;
@@ -1953,7 +2139,6 @@
         ctx.font = `700 25px ${FONT}`;
         ctx.fillText(`💡 Economia na Conta Global vs. Cartão BR: ${savingsBrlTxt}`, 124, 967);
       } else {
-        // Dados da Aba 2 (Comparador)
         const snap = window.LAST_COMP_SNAPSHOT;
         if (!snap) return;
 
@@ -1968,7 +2153,6 @@
         ctx.font = `500 26px ${FONT}`;
         ctx.fillText(`Imposto igual de ${snap.iofPct.toFixed(1).replace(".", ",")}% (IOF)  •  Euro base R$ ${snap.baseRate.toFixed(2).replace(".", ",")}`, 84, 272);
 
-        // Box resumo da maior economia
         ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
         ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
         ctx.lineWidth = 3;
@@ -1990,7 +2174,6 @@
         ctx.fillText(snap.allTied ? "Mesmo custo entre as opções" : `com ${snap.cheapest.name}`, W - 130, 450);
         ctx.textAlign = "left";
 
-        // 3 Barras comparativas
         const maxTotal = Math.max(snap.mostExp.totalBRL, 1);
         const palette = [
           { bg: "rgba(16, 185, 129, 0.10)", border: "rgba(16, 185, 129, 0.5)", bar: "#10B981", tag: "Mais econômica", tagColor: "#34D399" },
@@ -2027,7 +2210,6 @@
           ctx.fillText(`1 € real no bolso: ${fmtBRL(item.vet)}`, W - 122, y + 98);
           ctx.textAlign = "left";
 
-          // Trilho e barra
           const trackW = W - 244;
           const fillW = Math.max(24, (item.totalBRL / maxTotal) * trackW);
           ctx.fillStyle = "#27272A";
@@ -2040,7 +2222,6 @@
         });
       }
 
-      // Rodapé fixo com QR Code
       ctx.fillStyle = "#18181B";
       ctx.strokeStyle = "#3F3F46";
       ctx.lineWidth = 2;
@@ -2062,33 +2243,72 @@
       ctx.font = `700 28px ${FONT}`;
       ctx.fillText("guias.sensoryeurope.com", 344, 1222);
 
-      // Baixa o arquivo PNG
-      const dataUrl = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.download = mode === "comp"
+      const fileName = mode === "comp"
         ? "sensory-europe-comparador-2026.png"
         : "sensory-europe-calculo-2026.png";
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // Feedback rápido no botão clicado
       const btnId = mode === "comp" ? "btn-share-comp" : "btn-share-calc";
-      const btn = document.getElementById(btnId);
-      if (btn) {
+
+      const flashDone = (msg) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
         const originalText = btn.textContent;
         btn.classList.add("is-done");
-        btn.textContent = "✓ Card PNG salvo na galeria/downloads!";
+        btn.textContent = msg;
         setTimeout(() => {
           btn.classList.remove("is-done");
           btn.textContent = originalText;
         }, 2500);
+      };
+
+      const downloadFallback = () => {
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        flashDone("✓ Card PNG salvo na galeria/downloads!");
+      };
+
+      // Tenta compartilhar direto no WhatsApp / menu nativo do celular
+      if (navigator.canShare && typeof canvas.toBlob === "function") {
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            downloadFallback();
+            return;
+          }
+          const file = new File([blob], fileName, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: "Simulação Europa 2026 — Sensory Europe",
+                text: `Fiz minha simulação da viagem para a Europa em 2026. Faça a sua grátis: ${SHARE_URL}`
+              });
+              flashDone("✓ Card compartilhado!");
+              return;
+            } catch (err) {
+              // Se o usuário cancelar o menu, não força download duplo
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          downloadFallback();
+        }, "image/png");
+      } else {
+        downloadFallback();
       }
     }
 
-    // Inicializa cálculos da aba 1 ao carregar
+    // Restaura dados salvos no celular e aplica link inteligente (?aba=calc|comp|sos)
+    restoreCalcInputs();
     calculate();
+    (function applyUrlTab() {
+      const aba = (new URLSearchParams(window.location.search).get("aba") || "").toLowerCase();
+      if (aba === "comp" || aba === "comparador") switchTab("comp");
+      else if (aba === "sos") switchTab("sos");
+      else if (aba === "calc" || aba === "calculadora") switchTab("calc");
+    })();
   </script>
 
   <script>
