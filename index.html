@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Calculadora Europa Real 2026 + Comparador de Câmbio + SOS 1 Clique | Sensory Europe</title>
-  <meta name="description" content="Calcule o custo real da sua viagem à Europa em 2026 (Euro, IOF 3,5%, spread e taxa turística), compare Cartão × Conta Global × Espécie e acesse telefones de emergência 112 em 1 clique." />
+  <meta name="description" content="Calcule o custo real da sua viagem à Europa em 2026 (Euro, imposto federal IOF 3,5%, taxa do banco e taxa turística), compare Cartão × Conta Global × Espécie e acesse telefones de emergência 112 em 1 clique." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://guias.sensoryeurope.com/" />
 
@@ -20,7 +20,7 @@
         "applicationCategory": "TravelApplication",
         "operatingSystem": "All",
         "inLanguage": "pt-BR",
-        "description": "Ferramenta gratuita para viajantes brasileiros calcularem o custo real de viagem na Europa (IOF, spread e taxas turísticas), compararem Cartão × Conta Global × Espécie e acessarem guia rápido de emergência.",
+        "description": "Ferramenta gratuita para viajantes brasileiros calcularem o custo real de viagem na Europa (imposto IOF, taxa do banco e taxas turísticas), compararem Cartão × Conta Global × Espécie e acessarem guia rápido de emergência.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -56,7 +56,7 @@
             "name": "Como calcular o custo real em reais considerando IOF e spread?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Para saber o valor real gasto em euro na viagem, some a cotacao comercial do euro ao spread cobrado pelo seu banco ou cartao internacional e aplique o IOF vigente (3,5%, Decreto 12.499/2025) correspondente ao meio de pagamento utilizado."
+              "text": "Para saber o valor real gasto em euro na viagem, some a cotacao comercial do euro a taxa cobrada pelo seu banco ou cartao internacional (spread) e aplique o imposto federal vigente (IOF de 3,5%, Decreto 12.499/2025)."
             }
           },
           {
@@ -965,7 +965,7 @@
   <header class="app-header">
     <span class="brand-badge">Sensory Europe • Edição 2026</span>
     <h1>Calculadora Europa Real + SOS 1 Clique</h1>
-    <p class="subtitle">Simule seu gasto real, compare o câmbio entre cartão, conta global e espécie e salve nos favoritos para emergências.</p>
+    <p class="subtitle">Descubra o custo real da sua viagem, compare onde o euro sai mais barato e salve nos favoritos para emergências.</p>
   </header>
 
   <main class="container">
@@ -1023,16 +1023,16 @@
 
         <div class="grid-2" style="margin-top: 12px;">
           <div class="field">
-            <label for="eurRate">Cotação Euro Comercial (R$)</label>
-            <input type="number" id="eurRate" value="6.08" step="0.01" min="1" oninput="calculate()" />
+            <label for="eurRate">Valor do Euro hoje (R$)</label>
+            <input type="number" id="eurRate" value="6.08" step="0.01" min="1" oninput="handleMainRateInput(this.value)" />
           </div>
 
           <div class="field">
-            <label for="paymentMethod">Meio de Pagamento</label>
+            <label for="paymentMethod">Como você vai pagar</label>
             <select id="paymentMethod" onchange="calculate()">
-              <option value="global" selected>Conta Global (Spread ~1,2% + IOF)</option>
-              <option value="cash">Espécie (Casa de Câmbio ~3,5% + IOF)</option>
-              <option value="credit">Cartão Crédito BR (~4,5% + IOF)</option>
+              <option value="global" selected>Conta Global (Taxa ~1,2% + imposto 3,5%)</option>
+              <option value="cash">Dinheiro vivo (Taxa ~3,5% + imposto 3,5%)</option>
+              <option value="credit">Cartão de Crédito BR (~4,5% + imposto 3,5%)</option>
             </select>
           </div>
         </div>
@@ -1062,7 +1062,7 @@
           </div>
 
           <div class="field">
-            <label for="cityTax">Taxa Turística Municipal (€/pessoa/noite)</label>
+            <label for="cityTax">Taxa do hotel por cidade (€/pessoa/noite)</label>
             <input type="number" id="cityTax" value="4" min="0" step="0.5" oninput="calculate()" />
           </div>
         </div>
@@ -1086,11 +1086,11 @@
           <strong class="tabular" id="subOps">€ 1.480</strong>
         </div>
         <div class="breakdown-row">
-          <span>Taxa Turística (paga no balcão do hotel):</span>
+          <span>Taxa do hotel (paga no balcão):</span>
           <strong class="tabular" id="subTax">€ 80</strong>
         </div>
         <div class="breakdown-row">
-          <span>Média diária do grupo (c/ câmbio efetivo):</span>
+          <span>Média diária do grupo (valor real em R$):</span>
           <strong class="tabular" id="dailyGroupBrl">R$ 986 / dia</strong>
         </div>
         <div class="breakdown-row">
@@ -1099,7 +1099,7 @@
         </div>
 
         <div class="alert-iof" id="iofTip">
-          💡 <strong>Blindagem Cambial:</strong> Com IOF igual de <strong class="tabular">3,5%</strong>, usar Conta Global em vez de cartão tradicional economiza cerca de <strong class="tabular" id="savingsBrl">R$ 340</strong> em spread bancário.
+          💡 <strong>Economia no câmbio:</strong> Com o imposto federal igual de <strong class="tabular">3,5%</strong> (IOF), usar Conta Global em vez de cartão tradicional economiza cerca de <strong class="tabular" id="savingsBrl">R$ 340</strong> em taxas escondidas do banco.
         </div>
       </div>
 
@@ -1109,9 +1109,9 @@
         <h2>Vai embarcar para a Europa em 2026? Evite multas, golpes e perrengues na imigração.</h2>
         <p>Tenha no seu celular (100% offline) o <strong>Kit Europa Anti-Perrengue 2026</strong>: Manual Visual + Áudio-Guia de Bolso para ouvir no avião.</p>
         <ul class="cta-list">
-          <li><strong>15 Cartões de Defesa Verbal</strong> com pronúncia fonética para mostrar na tela em transportes, restaurantes e emergências</li>
-          <li><strong>Blindagem Financeira 2026:</strong> como fugir da conversão dinâmica (DCC) e taxas ocultas</li>
-          <li><strong>Protocolo de Imigração &amp; Bagagem:</strong> checklist rápido para passar sem estresse</li>
+          <li><strong>15 Cartões de Defesa Verbal</strong> com pronúncia simples para mostrar na tela em transportes, restaurantes e emergências</li>
+          <li><strong>Proteção do seu dinheiro:</strong> como fugir da pegadinha da maquininha ("pagar em reais") e de taxas ocultas</li>
+          <li><strong>Passo a passo de Imigração &amp; Bagagem:</strong> checklist rápido para passar sem estresse pela biometria</li>
           <li><strong>Áudio-Guia de Bolso:</strong> briefing completo para ouvir durante o voo</li>
         </ul>
         <a href="https://pay.kiwify.com.br/PSGOsON" target="_blank" rel="noopener noreferrer" class="btn-cta">
@@ -1125,12 +1125,12 @@
     <section id="panel-comp" class="panel" aria-label="Comparador do Euro Real: Cartão × Conta Global × Espécie">
       <div class="card">
         <div class="ceur-intro">
-          <span class="ceur-iof-pill">IOF igual de <strong class="tabular">3,5%</strong> nas 3 opções · Decreto 12.499/2025</span>
+          <span class="ceur-iof-pill">Imposto federal igual de <strong class="tabular">3,5%</strong> (IOF) nas 3 opções · Decreto 12.499/2025</span>
           <h2 class="ceur-title">
             Comparador do Euro Real: levar <span id="ceur-title-eur" class="ceur-eur tabular">€ 1.000</span>
           </h2>
           <p class="ceur-subtitle">
-            Cartão, conta global e espécie pagam os mesmos <strong>3,5% de IOF</strong>. Quem decide a economia no seu bolso é o <strong>spread cambial</strong>.
+            Cartão, conta global e dinheiro vivo pagam o mesmo imposto (<strong>3,5%</strong>). Quem decide a economia no seu bolso é a <strong>taxa escondida do banco (spread)</strong>.
           </p>
         </div>
 
@@ -1141,8 +1141,8 @@
             <p id="ceur-summary-note" class="ceur-summary-note"></p>
           </div>
           <div class="ceur-switch" role="group" aria-label="Escala do gráfico">
-            <button type="button" id="ceur-scale-total" class="is-active">Escala total</button>
-            <button type="button" id="ceur-scale-zoom">Zoom</button>
+            <button type="button" id="ceur-scale-total" class="is-active">Visão total</button>
+            <button type="button" id="ceur-scale-zoom">Zoom na diferença</button>
           </div>
         </div>
 
@@ -1166,7 +1166,7 @@
             <input id="ceur-amount" class="tabular" type="text" inputmode="decimal" value="1000" placeholder="1000">
           </div>
           <div class="field">
-            <label for="ceur-rate">Cotação Base do Euro (R$) <span id="ceur-rate-date" style="font-weight:400;opacity:.8;"></span></label>
+            <label for="ceur-rate">Valor do Euro hoje (R$) <span id="ceur-rate-date" style="font-weight:400;opacity:.8;"></span></label>
             <input id="ceur-rate" class="tabular" type="text" inputmode="decimal" value="6,08" placeholder="6,08">
           </div>
         </div>
@@ -1180,21 +1180,21 @@
 
         <div style="border-top: 1px solid var(--border); padding-top: 14px;">
           <div class="card-title" style="margin-bottom: 10px;">
-            <span style="font-size: 13.5px;">Spread cambial por opção</span>
-            <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">editável</span>
+            <span style="font-size: 13.5px;">Taxa escondida do banco (spread)</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">você pode editar</span>
           </div>
           <div id="ceur-spreads-ctrl"></div>
         </div>
 
         <div class="ceur-formula-note">
-          <strong>Por que o valor de IOF varia em reais?</strong> A alíquota é idêntica (3,5%), mas incide sobre o valor já somado ao spread. Spread menor também paga menos imposto em R$.
+          <strong>Por que o valor do imposto (IOF) muda em reais?</strong> O percentual é igual (3,5%), mas é cobrado em cima do valor já somado à taxa do banco. Taxa menor também paga menos imposto em R$.
         </div>
       </div>
 
       <div class="cta-card">
-        <span class="cta-tag">Blindagem Financeira 2026</span>
-        <h2>Quer evitar o golpe da conversão dinâmica (DCC) nas maquininhas?</h2>
-        <p>O <strong>Kit Europa Anti-Perrengue 2026</strong> traz o passo a passo visual de pagamento, cartões de defesa verbal e guia offline para viajar sem surpresas na fatura.</p>
+        <span class="cta-tag">Proteja seu dinheiro na Europa</span>
+        <h2>Quer evitar a pegadinha da maquininha ("pagar em reais")?</h2>
+        <p>O <strong>Kit Europa Anti-Perrengue 2026</strong> mostra passo a passo o que apertar na maquininha, traz cartões de defesa verbal e funciona 100% sem internet.</p>
         <a href="https://pay.kiwify.com.br/PSGOsON" target="_blank" rel="noopener noreferrer" class="btn-cta">
           Baixar Kit Europa Anti-Perrengue 2026 — R$ 67
         </a>
@@ -1306,13 +1306,16 @@
       }
     };
 
-    // Spread médio × IOF unificado de 3,5% (Decreto 12.499/2025)
+    // Imposto federal unificado de 3,5% (Decreto 12.499/2025)
     let IOF_GLOBAL = 0.035;
     const SPREAD_PCTS = {
       global: 0.012,
       cash: 0.035,
       credit: 0.045
     };
+
+    // Ponte de sincronia entre Aba 1 e Aba 2
+    window.syncEurRateToComp = null;
 
     function switchTab(tab) {
       const map = [
@@ -1330,6 +1333,32 @@
       });
     }
 
+    // Lê a taxa turística de data/taxas.json (se disponível) com reserva segura nos presets
+    function getCityTaxForRegion(region, fallbackTax) {
+      const taxas = window.SENSORY_DATA && window.SENSORY_DATA.taxas;
+      if (!taxas || typeof taxas !== 'object') return fallbackTax;
+
+      // Suporta estruturas comuns (por região ou por cidade de referência)
+      const direct = taxas[region];
+      if (typeof direct === 'number' && direct >= 0) return direct;
+      if (direct && typeof direct.valor_eur === 'number') return direct.valor_eur;
+
+      const refCities = {
+        iberia: ['lisboa', 'porto', 'madri'],
+        western: ['paris', 'roma', 'amsterda', 'amsterdam'],
+        swiss: ['genebra', 'zurique', 'geneva']
+      };
+      const keys = refCities[region] || [];
+      for (const k of keys) {
+        const item = taxas[k] || (taxas.cidades && taxas.cidades[k]);
+        if (typeof item === 'number' && item >= 0) return item;
+        if (item && typeof item.valor_noite_eur === 'number') return item.valor_noite_eur;
+        if (item && typeof item.taxa_noite_eur === 'number') return item.taxa_noite_eur;
+        if (item && typeof item.valor === 'number') return item.valor;
+      }
+      return fallbackTax;
+    }
+
     function applyPreset() {
       const region = document.getElementById('region').value;
       const style = document.getElementById('style').value;
@@ -1338,8 +1367,16 @@
       document.getElementById('foodDay').value = p.food;
       document.getElementById('transportDay').value = p.transport;
       document.getElementById('ticketsDay').value = p.tickets;
-      document.getElementById('cityTax').value = p.tax;
+      document.getElementById('cityTax').value = getCityTaxForRegion(region, p.tax);
       calculate();
+    }
+
+    function handleMainRateInput(rawValue) {
+      calculate();
+      const parsed = parseFloat(String(rawValue).replace(',', '.'));
+      if (Number.isFinite(parsed) && parsed > 0 && typeof window.syncEurRateToComp === 'function') {
+        window.syncEurRateToComp(parsed);
+      }
     }
 
     function formatCurrency(val, currency) {
@@ -1402,7 +1439,7 @@
       const METHODS = [
         { id: "global", name: "Conta Global", shortDesc: "Cartão de débito em euro", defaultSpread: 1.2 },
         { id: "cash", name: "Dinheiro em Espécie", shortDesc: "Papel-moeda em casa de câmbio", defaultSpread: 3.5 },
-        { id: "credit", name: "Cartão de Crédito Internacional", shortDesc: "Fatura em reais com spread bancário", defaultSpread: 4.5 }
+        { id: "credit", name: "Cartão de Crédito Internacional", shortDesc: "Fatura em reais com taxa do banco", defaultSpread: 4.5 }
       ];
 
       const state = {
@@ -1441,6 +1478,14 @@
         return Number.isFinite(n) && n >= 0 ? n : 0;
       };
 
+      // Permite que a Aba 1 atualize a Aba 2 em tempo real
+      window.syncEurRateToComp = (val) => {
+        state.userEditedRate = true;
+        state.rateInput = val.toFixed(2).replace(".", ",");
+        el.rate.value = state.rateInput;
+        render();
+      };
+
       function buildSpreadControls() {
         el.spreadsCtrl.innerHTML = METHODS.map((m) => `
           <div class="ceur-spread-item">
@@ -1452,7 +1497,7 @@
               </div>
             </div>
             <input id="ceur-slider-${m.id}" class="ceur-slider" type="range" min="0" max="10" step="0.1" value="${Math.min(10, state.spreads[m.id])}">
-            <div class="ceur-spread-sub"><span>${m.shortDesc}</span><span class="tabular">IOF fixo 3,5%</span></div>
+            <div class="ceur-spread-sub"><span>${m.shortDesc}</span><span class="tabular">Imposto IOF 3,5%</span></div>
           </div>
         `).join("");
 
@@ -1530,13 +1575,13 @@
 
           const savText = allTied
             ? "Sem diferença de custo"
-            : savings > 0.009 ? `Economiza ${fmtBRL(savings)}` : "Referência mais cara";
+            : savings > 0.009 ? `Economiza ${fmtBRL(savings)}` : "Opção mais cara";
 
           return `
             <article class="ceur-bar-card ${tier[0]}">
               <div class="ceur-bar-head">
                 <div>
-                  <div class="ceur-tier-tag">${tier[1]} · <span class="tabular" style="color:var(--text-muted);font-weight:500;">Spread ${fmtPct(item.spreadPct)}</span></div>
+                  <div class="ceur-tier-tag">${tier[1]} · <span class="tabular" style="color:var(--text-muted);font-weight:500;">Taxa ${fmtPct(item.spreadPct)}</span></div>
                   <div class="ceur-method-name">${item.name}</div>
                 </div>
                 <div class="ceur-bar-right">
@@ -1548,23 +1593,34 @@
                 <div class="ceur-fill" style="width:100%;transform:scaleX(${Math.max(0.01, widthPct / 100)});">${segs}</div>
               </div>
               <div class="ceur-bar-foot tabular">
-                <span>VET: <strong>${fmtBRL(item.vet)}/€</strong></span>
-                ${state.showDetails ? `<span>Spread ${fmtBRL(item.spreadBRL)} · IOF ${fmtBRL(item.iofBRL)}</span>` : ""}
+                <span>1 € real no bolso: <strong>${fmtBRL(item.vet)}</strong></span>
+                ${state.showDetails ? `<span>Taxa ${fmtBRL(item.spreadBRL)} · Imposto ${fmtBRL(item.iofBRL)}</span>` : ""}
               </div>
             </article>
           `;
         }).join("");
 
         el.legend.innerHTML = (state.scale === "total" && state.showDetails)
-          ? `<span><span class="ceur-dot" style="background:#71717A;"></span>Base (${fmtBRL(baseRate)}/€)</span>
-             <span><span class="ceur-dot" style="background:#10B981;"></span>Spread</span>
-             <span><span class="ceur-dot" style="background:#6EE7B7;"></span>IOF 3,5%</span>`
-          : `<span>${state.scale === "zoom" ? `Eixo a partir de ${fmtBRL(chartMin)}` : "Escala total a partir de R$ 0,00"}</span>`;
+          ? `<span><span class="ceur-dot" style="background:#71717A;"></span>Valor base (${fmtBRL(baseRate)}/€)</span>
+             <span><span class="ceur-dot" style="background:#10B981;"></span>Taxa do banco</span>
+             <span><span class="ceur-dot" style="background:#6EE7B7;"></span>Imposto (IOF 3,5%)</span>`
+          : `<span>${state.scale === "zoom" ? `Escala aproximada a partir de ${fmtBRL(chartMin)}` : "Visão completa a partir de R$ 0,00"}</span>`;
         el.toggleDetails.textContent = state.showDetails ? "Ocultar detalhes" : "Mostrar detalhes";
       }
 
       el.amount.addEventListener("input", (e) => { state.amountInput = e.target.value; render(); });
-      el.rate.addEventListener("input", (e) => { state.userEditedRate = true; state.rateInput = e.target.value; render(); });
+      el.rate.addEventListener("input", (e) => {
+        state.userEditedRate = true;
+        state.rateInput = e.target.value;
+        render();
+        // Sincroniza de volta para a Aba 1 (Calculadora)
+        const parsed = parseNum(e.target.value);
+        if (parsed > 0) {
+          const mainRateInput = document.getElementById("eurRate");
+          if (mainRateInput) mainRateInput.value = parsed.toFixed(2);
+          calculate();
+        }
+      });
       el.presets.addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-val]");
         if (!btn) return;
@@ -1582,15 +1638,19 @@
       el.reset.addEventListener("click", () => {
         state.userEditedRate = false;
         state.amountInput = "1000";
-        state.rateInput = (state.liveRate || DEFAULT_BASE_RATE).toFixed(2).replace(".", ",");
+        const ref = state.liveRate || DEFAULT_BASE_RATE;
+        state.rateInput = ref.toFixed(2).replace(".", ",");
         state.spreads = { global: 1.2, cash: 3.5, credit: 4.5 };
         el.amount.value = state.amountInput;
         el.rate.value = state.rateInput;
+        const mainRateInput = document.getElementById("eurRate");
+        if (mainRateInput) mainRateInput.value = ref.toFixed(2);
         buildSpreadControls();
         render();
+        calculate();
       });
 
-      // Sincroniza com o câmbio e IOF carregados do GitHub (cambio.json / regras.json)
+      // Sincroniza com o câmbio, IOF e taxas carregados do GitHub
       window.addEventListener("sensoryDataLoaded", (evt) => {
         const data = evt.detail;
         if (data && data.regras && data.regras.iof_brasil) {
@@ -1605,15 +1665,18 @@
           if (!state.userEditedRate) {
             state.rateInput = taxa.toFixed(2).replace(".", ",");
             el.rate.value = state.rateInput;
+            const mainRateInput = document.getElementById("eurRate");
+            if (mainRateInput) mainRateInput.value = taxa.toFixed(2);
           }
           const iso = data.cambio.data || "";
           if (iso.includes("-")) {
             const [a, m, d] = iso.split("-");
             el.rateDate.textContent = `(BCE ${d}/${m}/${a})`;
           }
-          // Atualiza também a cotação da Calculadora principal (aba 1)
-          const mainRateInput = document.getElementById("eurRate");
-          if (mainRateInput) mainRateInput.value = taxa.toFixed(2);
+        }
+        if (data && data.taxas) {
+          applyPreset();
+        } else {
           calculate();
         }
         render();
@@ -1657,9 +1720,9 @@
 
         if (barra) {
           barra.innerHTML =
-            `<strong>Câmbio BCE:</strong> 1 € = R$ ${cotacao} ` +
+            `<strong>Euro oficial (BCE):</strong> 1 € = R$ ${cotacao} ` +
             `<span style="opacity:.75">(atualizado em ${dataCambio})</span> · ` +
-            `<strong>IOF:</strong> ${iofBR}% · ` +
+            `<strong>Imposto IOF:</strong> ${iofBR}% · ` +
             `<strong>ETIAS:</strong> ${regras.etias.previsao} · ` +
             `<a href="${regras.ees.fonte_url}" target="_blank" rel="noopener">Fontes (${dataRegras})</a>`;
         }
