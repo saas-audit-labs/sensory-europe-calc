@@ -7,6 +7,19 @@
   <meta name="description" content="Calcule o custo real da sua viagem à Europa em 2026 (Euro, imposto federal IOF 3,5%, taxa do banco e taxa turística), compare Cartão × Conta Global × Espécie e acesse telefones de emergência 112 em 1 clique." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://guias.sensoryeurope.com/" />
+  <!-- Prévia de compartilhamento no WhatsApp / Redes (Open Graph) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://guias.sensoryeurope.com/" />
+  <meta property="og:title" content="Calculadora Europa Real 2026 + Comparador + SOS 1 Clique" />
+  <meta property="og:description" content="Descubra o custo real da sua viagem à Europa (Euro, IOF 3,5% e taxas), compare câmbio e tenha o SOS 112 no bolso. Grátis e funciona offline." />
+  <meta property="og:image" content="https://guias.sensoryeurope.com/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Modo App Instalável (PWA) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
 
   <!-- Biblioteca leve para desenhar o QR Code direto no card PNG (sem bloqueio de CORS) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
@@ -2355,6 +2368,13 @@
         }
       }
     })();
+  </script>
+<script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
