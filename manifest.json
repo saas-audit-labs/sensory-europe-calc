@@ -1,0 +1,19 @@
+{
+  "name": "Sensory Europe — Calculadora & SOS 2026",
+  "short_name": "Sensory Europe",
+  "description": "Calculadora Europa Real, Comparador de Câmbio e SOS 1 Clique que funcionam offline.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
