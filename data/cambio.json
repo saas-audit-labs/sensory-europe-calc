@@ -1,8 +1,8 @@
 {
-  "data": "2026-12-23",
+  "data": "2026-12-24",
   "base": "EUR",
   "destino": "BRL",
-  "taxa_bce": 6.0352,
+  "taxa_bce": 6.0418,
   "spread_seguranca_pct": 3.0,
   "fonte": "https://frankfurter.dev/"
 }
